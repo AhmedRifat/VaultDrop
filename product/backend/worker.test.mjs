@@ -44,7 +44,7 @@ test("worker converts zero-based browser part indexes to one-based storage parts
 });
 
 test("Neon adapter only emits parameterized metadata SQL", async () => {
-  const calls = []; const sql = async (query, params) => { calls.push({ query, params }); return []; };
+  const calls = []; const sql = Object.assign(() => { throw new Error("tagged_template_path_not_used"); }, { query: async (query, params) => { calls.push({ query, params }); return []; } });
   const { NeonMetadataStore } = await import("./neon-metadata.mjs"); const store = new NeonMetadataStore({ sql });
   await store.getBySlug("opaque-slug");
   assert.equal(calls.length, 1); assert.equal(calls[0].query.includes("$1"), true); assert.deepEqual(calls[0].params, ["opaque-slug"]);
