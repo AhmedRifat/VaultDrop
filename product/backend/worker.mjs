@@ -25,7 +25,7 @@ export function createWorkerHandler({ metadata, objects, publicOrigin = "" } = {
         if (url.searchParams.get("deep") !== "1") return response({ status: configured(env, metadata, objects) ? "ok" : "degraded", providers }, configured(env, metadata, objects) ? 200 : 503, headers);
         if (!configured(env, metadata, objects) || typeof objects?.probe !== "function") return response({ status: "degraded", errorClass: "provider" }, 503, headers);
         try { const probe = await objects.probe(); return response({ status: "ok", providerStatus: Number(probe.providerStatus) }, 200, headers); }
-        catch (error) { return response({ status: "degraded", ...(Number.isInteger(error.providerStatus) ? { providerStatus: error.providerStatus } : {}), errorClass: "provider" }, 503, headers); }
+        catch (error) { return response({ status: "degraded", ...(Number.isInteger(error.providerStatus) ? { providerStatus: error.providerStatus } : {}), errorClass: error.errorClass || "provider" }, 503, headers); }
       }
       if (!metadata || !objects) return response({ error: "PROVIDER_NOT_CONFIGURED" }, 503, headers);
       const service = new UploadService({ metadata, objects });

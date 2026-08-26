@@ -25,6 +25,9 @@ test("deep health probes the configured object provider and redacts failures", a
   const failed = createWorkerHandler({ metadata: {}, objects: { async probe() { const error = new Error("provider body secret"); error.providerStatus = 404; throw error; } } });
   const degraded = await failed(new Request("https://api.test/healthz?deep=1"), {});
   assert.equal(degraded.status, 503); assert.deepEqual(await degraded.json(), { status: "degraded", providerStatus: 404, errorClass: "provider" });
+  const network = createWorkerHandler({ metadata: {}, objects: { async probe() { const error = new Error("network secret"); error.errorClass = "fetch_exception"; throw error; } } });
+  const networkHealth = await network(new Request("https://api.test/healthz?deep=1"), {});
+  assert.deepEqual(await networkHealth.json(), { status: "degraded", errorClass: "fetch_exception" });
 });
 
 test("worker fetch routes create, part, finalize, and retrieve without a URL key", async () => {
