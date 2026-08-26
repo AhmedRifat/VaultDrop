@@ -1,6 +1,6 @@
 # Free MVP deployment baseline and runbook
 
-**Status:** verified static frontend baseline; API edge is blocked pending a bounded Worker adapter.
+**Status:** verified static frontend baseline; issue `9e5.4` defines Supabase Storage as the active API object-store path. R2 is optional legacy/future adapter only.
 
 ## Topology
 
@@ -9,14 +9,14 @@ Browser (HTTPS, AES-GCM in browser; key remains after #)
   -> Cloudflare Pages (product/dist, preview + production)
   -> Worker/Pages Function API (future adapter; short-lived signed URLs)
        -> Neon Free PostgreSQL (metadata only)
-       -> private Cloudflare R2 Standard bucket (ciphertext only)
+       -> private Supabase Storage bucket (ciphertext only)
 ```
 
 The current `product/backend/http-api.mjs` is a Node `http.Server`, and the current stores are in-memory/local. It cannot be placed in a Worker without changing its runtime and persistence model. `R2ObjectStore` is an interface only; it does not yet implement an S3/R2 presigner or multipart lifecycle. Do not deploy the current API as a production Worker. The safe deliverable is the static Pages baseline and provider-neutral contracts below.
 
-## Worker API boundary (Backend issue 9e5.1)
+## Optional legacy R2 Worker API boundary (Backend issue 9e5.1)
 
-`product/backend/worker.mjs` exports a Cloudflare-compatible `fetch` handler. Configure it with an injected Neon serverless `sql` function and private R2 binding through `createConfiguredWorker({ sql, bucket, publicOrigin })`. Required Cloudflare configuration is:
+`product/backend/worker.mjs` exports a Cloudflare-compatible `fetch` handler for the optional legacy R2 adapter. It is not the active `9e5.4` path. If that adapter is intentionally selected in a future change, configure it with an injected Neon serverless `sql` function and private R2 binding through `createConfiguredWorker({ sql, bucket, publicOrigin })`:
 
 - R2 binding `R2`: private production bucket; do not expose its credentials.
 - Secret `DATABASE_URL` for the Neon serverless SQL client, or the platform's equivalent Neon connection secret used to construct the injected parameterized `sql` function.
@@ -26,19 +26,35 @@ The current `product/backend/http-api.mjs` is a Node `http.Server`, and the curr
 
 The Worker-mediated path does not require R2 access keys. If a future presigning implementation is selected instead, keep `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in Cloudflare secret storage only; never add them to `VITE_*`, source, logs, URLs, or database rows. Missing `R2` or Neon configuration returns degraded `/healthz` and rejects API writes with `PROVIDER_NOT_CONFIGURED`.
 
-Provider-compatible tests currently use redacted local adapters and a fake parameter-capture SQL function. Before production release, run the same routes against disposable Neon/R2 resources, verify private-bucket access, multipart abort/orphan cleanup, expiry deletion, CORS, and rollback. No provider credentials or connection string are present in this repository.
+Provider-compatible tests currently use redacted local adapters and a fake parameter-capture SQL function. For the active path, run the same routes against disposable Neon/Supabase resources and verify private-bucket access, opaque part cleanup, expiry deletion, CORS, and rollback. No provider credentials or connection string are present in this repository.
 
 ### API Worker deployment wiring and one-time setup
 
-`product/backend/worker-entry.mjs` is now the separate API Worker entry and imports `@neondatabase/serverless`; `wrangler.toml` remains the static Pages configuration. Before deployment, replace the clearly marked placeholders in `wrangler.api.toml`, then run once:
+`product/backend/worker-entry.mjs` is the separate API Worker entry and imports `@neondatabase/serverless`; `wrangler.toml` remains the static Pages configuration. For the active Supabase path, replace only the clearly marked non-secret placeholders in `wrangler.api.toml`, set the two secrets with Wrangler, then run:
 
 ```text
-npx wrangler r2 bucket create <private-bucket-name>
 npx wrangler secret put DATABASE_URL --config wrangler.api.toml
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --config wrangler.api.toml
 npx wrangler deploy --config wrangler.api.toml
 ```
 
-Keep the R2 bucket private. Set `R2` to the created bucket in `wrangler.api.toml`, set exact HTTPS `ALLOWED_ORIGINS` and `PUBLIC_ORIGIN`, and keep `DATABASE_URL` in Wrangler's secret store. Do not put credentials in `VITE_*` variables or source. `npx wrangler deploy --config wrangler.api.toml --dry-run` was verified locally; real provider health/smoke verification remains pending because no Neon/R2 resources or credentials were supplied.
+Set these non-secret variables in `wrangler.api.toml` to real values before deployment: `SUPABASE_URL` (`https://<project-ref>.supabase.co`), `SUPABASE_BUCKET` (the exact private bucket name), `ALLOWED_ORIGINS` (comma-separated exact HTTPS frontend origins, no wildcard), and `PUBLIC_ORIGIN` (the canonical HTTPS API origin used in share links). Keep `DATABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` only in Wrangler's Worker secret store. Do not put credentials in `VITE_*` variables, source, logs, URLs, or database rows.
+
+No R2 bucket, R2 binding, R2 access key, or R2 secret is required by the active `worker-entry.mjs` path. The legacy R2 section above is optional future-adapter reference only and must not be run for issue `9e5.4`. `npx wrangler deploy --config wrangler.api.toml --dry-run` is a configuration/build check only; real provider health and smoke verification remains blocked until founder-owned Neon/Supabase resources are configured.
+
+### Supabase Storage Free deployment for 9e5.4 (active)
+
+The active production storage path is now Supabase Storage; R2 remains an optional adapter. Use a private bucket and configure only Worker-side values:
+
+```text
+npx wrangler secret put DATABASE_URL --config wrangler.api.toml
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --config wrangler.api.toml
+npx wrangler deploy --config wrangler.api.toml
+```
+
+Before deploy, replace `SUPABASE_URL`, `SUPABASE_BUCKET`, `ALLOWED_ORIGINS`, and `PUBLIC_ORIGIN` placeholders in `wrangler.api.toml`. Set `DATABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` with `wrangler secret put --config wrangler.api.toml`; neither is a `[vars]` value. `SUPABASE_SERVICE_ROLE_KEY` is a Worker secret and must never be sent to the browser, included in frontend variables, logged, or returned by an API route. The adapter stores each ciphertext part beneath an opaque server key and exposes only API-mediated `/api/shares/:slug/download?part=N` URLs.
+
+Supabase Free's 50 MB upload ceiling is enforced conservatively as a 48,000,000-byte ciphertext ceiling, leaving 2 MB for encryption/provider overhead. Anonymous, free, and premium policies all use this provider-compatible ceiling; clients must not advertise larger uploads. Real Supabase/Neon provider verification remains pending until founder-owned resources are configured.
 
 ## What is verified
 
@@ -108,7 +124,7 @@ The first Worker implementation must include an integration test against disposa
 
 ## Environment and secrets
 
-Pages build variables: `VITE_DEPLOY_ENV` and, only after the adapter is ready, a public `VITE_API_BASE_URL`. These are not secrets. Store Worker/Pages Function secrets in the Cloudflare project secret store: `DATABASE_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `ALLOWED_ORIGIN`, and any signing/rate-limit secret. Bind the R2 bucket by binding rather than exposing credentials when the Worker path supports it. Neon and R2 credentials are never committed or placed in `VITE_*` variables.
+Pages build variables: `VITE_DEPLOY_ENV` and, only after the adapter is ready, a public `VITE_API_BASE_URL`. These are not secrets. For active `9e5.4`, store exactly `DATABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as Worker secrets; keep `SUPABASE_URL`, `SUPABASE_BUCKET`, `ALLOWED_ORIGINS`, and `PUBLIC_ORIGIN` as reviewed non-secret Worker variables. No R2 secret or binding is used on this path. If the optional legacy R2 adapter is selected in a future issue, its `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` must remain in Cloudflare secret storage only. Never commit provider credentials or place them in `VITE_*` variables.
 
 Use separate preview and production databases/buckets or prefixes, keys, allowed origins, and custom domains. Confirm that production build output contains no `#`-fragment key or secret by scanning generated assets.
 

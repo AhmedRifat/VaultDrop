@@ -1,0 +1,19 @@
+export class SupabaseStorage {
+  constructor({ url, serviceRoleKey, bucket, fetchImpl = fetch }) {
+    if (!url || !serviceRoleKey || !bucket) throw new Error("SUPABASE_PROVIDER_NOT_CONFIGURED");
+    this.url = url.replace(/\/$/, ""); this.serviceRoleKey = serviceRoleKey; this.bucket = bucket; this.fetch = fetchImpl; this.capability = "supabase-parts";
+  }
+  headers(extra = {}) { return { apikey: this.serviceRoleKey, Authorization: `Bearer ${this.serviceRoleKey}`, ...extra }; }
+  path(objectKey, partNumber) { return `${objectKey}/part-${partNumber}`; }
+  endpoint(key) { return `${this.url}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`; }
+  async createUpload({ objectKey }) { return { uploadId: objectKey }; }
+  async uploadPart({ uploadId, partNumber, ciphertext }) {
+    const response = await this.fetch(this.endpoint(this.path(uploadId, partNumber)), { method: "POST", headers: this.headers({ "content-type": "application/octet-stream", "x-upsert": "false" }), body: ciphertext });
+    if (!response.ok) throw new Error("SUPABASE_UPLOAD_FAILED");
+    return { etag: response.headers.get("etag") || `part-${partNumber}-${ciphertext.length}`, sizeBytes: ciphertext.length };
+  }
+  async complete({ parts }) { return { confirmed: true, sizeBytes: parts.reduce((total, part) => total + part.sizeBytes, 0), checksum: null }; }
+  async getPart({ objectKey, partNumber }) { const response = await this.fetch(this.endpoint(this.path(objectKey, partNumber)), { headers: this.headers() }); if (!response.ok) throw new Error("OBJECT_NOT_FOUND"); return response; }
+  async delete({ objectKey, parts = [] }) { for (const part of parts) await this.fetch(this.endpoint(this.path(objectKey, part.partNumber)), { method: "DELETE", headers: this.headers() }); return { confirmed: true }; }
+  async get() { throw new Error("SUPABASE_REQUIRES_PART_DOWNLOAD"); }
+}

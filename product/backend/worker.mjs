@@ -27,10 +27,10 @@ export function createWorkerHandler({ metadata, objects, publicOrigin = "" } = {
       match = url.pathname.match(/^\/api\/shares\/([^/]+)$/);
       if (request.method === "GET" && match) return response(await service.shareDescriptor(match[1], { publicOrigin }), 200, headers);
       match = url.pathname.match(/^\/api\/shares\/([^/]+)\/download$/);
-      if (request.method === "GET" && match) { const record = await metadata.getBySlug(match[1]); if (!record || record.status !== "active" || new Date(record.expiresAt) <= new Date()) throw new Error("SHARE_EXPIRED"); const object = await objects.get({ objectKey: record.objectKey }); return new Response(object.body, { status: 200, headers: { ...headers, "content-type": "application/octet-stream", "cache-control": "private, no-store" } }); }
+      if (request.method === "GET" && match) { const record = await metadata.getBySlug(match[1]); if (!record || record.status !== "active" || new Date(record.expiresAt) <= new Date()) throw new Error("SHARE_EXPIRED"); const part = Number(url.searchParams.get("part")); if (!Number.isInteger(part) || part < 1) throw new Error("PART_REQUIRED"); const object = await objects.getPart({ objectKey: record.objectKey, partNumber: part }); return new Response(object.body, { status: 200, headers: { ...headers, "content-type": record.contentType || "application/octet-stream", "cache-control": "private, no-store" } }); }
       return response({ error: "NOT_FOUND" }, 404, headers);
     } catch (error) { const code = known.has(error.message) ? error.message : error.message === "PROVIDER_NOT_CONFIGURED" ? error.message : "REQUEST_INVALID"; return response({ error: code }, code === "PROVIDER_NOT_CONFIGURED" ? 503 : 400, headers); }
   };
 }
 
-export function createConfiguredWorker({ sql, bucket, publicOrigin } = {}) { if (!sql || !bucket) return createWorkerHandler(); return createWorkerHandler({ metadata: new NeonMetadataStore({ sql }), objects: new R2BindingStore({ bucket }), publicOrigin }); }
+export function createConfiguredWorker({ sql, bucket, metadata, objects, publicOrigin } = {}) { if (metadata && objects) return createWorkerHandler({ metadata, objects, publicOrigin }); if (!sql || !bucket) return createWorkerHandler(); return createWorkerHandler({ metadata: new NeonMetadataStore({ sql }), objects: new R2BindingStore({ bucket }), publicOrigin }); }

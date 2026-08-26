@@ -26,7 +26,7 @@ export class UploadService {
     if (new Date(record.expiresAt) <= this.clock()) throw new Error("SHARE_EXPIRED");
     if (!Number.isInteger(partNumber) || partNumber < 1) throw new Error("INVALID_PART");
     if (!ciphertext || typeof ciphertext.length !== "number" || ciphertext.length === 0) throw new Error("CIPHERTEXT_REQUIRED");
-    if (!["multipart", "local-buffer"].includes(this.objects.capability)) throw new Error("OBJECT_PROVIDER_CAPABILITY_INVALID");
+    if (!["multipart", "local-buffer", "supabase-parts"].includes(this.objects.capability)) throw new Error("OBJECT_PROVIDER_CAPABILITY_INVALID");
     const uploaded = await this.objects.uploadPart({ uploadId: record.providerUploadId, objectKey: record.objectKey, partNumber, ciphertext });
     const partRecord = { partNumber, ...uploaded };
     if (this.metadata.appendProviderPart) await this.metadata.appendProviderPart(uploadId, partRecord);
@@ -47,12 +47,13 @@ export class UploadService {
   }
   async expireAndDelete() {
     const due = await this.metadata.expiredOrDeleting(this.clock());
-    for (const record of due) { await this.objects.delete({ objectKey: record.objectKey }); await this.metadata.markDeleted(record.id); }
+    for (const record of due) { await this.objects.delete({ objectKey: record.objectKey, parts: record.parts || [] }); await this.metadata.markDeleted(record.id); }
     return due.length;
   }
   async shareDescriptor(slug, { publicOrigin = "" } = {}) {
     const record = await this.metadata.getBySlug(slug);
     if (!record || record.status !== "active" || new Date(record.expiresAt) <= this.clock()) throw new Error("SHARE_EXPIRED");
-    return { name: record.name, contentType: record.contentType, expiresAt: record.expiresAt, manifest: record.manifest, downloadUrl: `${publicOrigin}/api/shares/${encodeURIComponent(slug)}/download` };
+    const parts = (Array.isArray(record.parts) ? record.parts : []).map((part) => ({ index: part.partNumber - 1, size: part.sizeBytes, downloadUrl: `${publicOrigin}/api/shares/${encodeURIComponent(slug)}/download?part=${part.partNumber}` }));
+    return { name: record.name, contentType: record.contentType, expiresAt: record.expiresAt, manifest: record.manifest, parts, downloadUrl: `${publicOrigin}/api/shares/${encodeURIComponent(slug)}/download` };
   }
 }

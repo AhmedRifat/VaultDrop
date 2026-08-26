@@ -27,7 +27,7 @@ test("worker fetch routes create, part, finalize, and retrieve without a URL key
   const finish = await handler(new Request(`https://api.test/api/upload-sessions/${session.uploadId}/finalize`, { method: "POST" }), env); const result = await finish.json();
   assert.equal(result.shareUrl.startsWith("https://app.test/share/"), true); assert.equal(result.shareUrl.includes("#"), false);
   const descriptor = await handler(new Request(`https://api.test/api/shares/${result.shareSlug}`), env); assert.equal(descriptor.status, 200); const metadataResult = await descriptor.json(); assert.equal(metadataResult.name, "photo.bin"); assert.equal(metadataResult.manifest.parts[0].size, 3); assert.equal(JSON.stringify(metadata).includes("abc"), false);
-  const retrieved = await handler(new Request(metadataResult.downloadUrl), env); assert.equal(retrieved.status, 200); assert.equal(await retrieved.text(), "abc");
+  const retrieved = await handler(new Request(metadataResult.parts[0].downloadUrl), env); assert.equal(retrieved.status, 200); assert.equal(await retrieved.text(), "abc");
 });
 
 test("Neon adapter only emits parameterized metadata SQL", async () => {
