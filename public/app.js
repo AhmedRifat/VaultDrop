@@ -22,6 +22,27 @@ function relativeTime(date) {
   return `${Math.round(seconds / 3600)}h ago`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function departmentFor(agentOrTask) {
+  if (!agentOrTask) return "";
+  const agent = office?.agents?.find((candidate) => candidate.agentId === agentOrTask.agentId);
+  return agentOrTask.specializedDepartment || agentOrTask.department || agentOrTask.role || agent?.specializedDepartment || agent?.department || agent?.role || "";
+}
+
+function agentIdentity(agentOrTask, { className = "agent-identity" } = {}) {
+  const agentName = agentOrTask?.name || agentOrTask?.agentId || "Unknown agent";
+  const department = departmentFor(agentOrTask);
+  return `<span class="${className}"><b>${escapeHtml(agentName)}</b>${department ? ` <span class="agent-department">· ${escapeHtml(department)}</span>` : ""}</span>`;
+}
+
 function renderOverview() {
   const ready = office.backlog.filter((item) => ["ready", "backlog"].includes(item.status));
   const done = office.backlog.filter((item) => item.status === "done");
@@ -64,11 +85,11 @@ function renderBacklog() {
 function renderAgents() {
   const unhealthy = office.agents.filter((agent) => agent.status === "stuck").length;
   $("#floor-status").textContent = unhealthy ? `${unhealthy} agent needs attention` : "All systems healthy";
-  $("#agent-grid").innerHTML = office.agents.map((agent) => `<article class="agent-card"><div class="agent-top"><div class="agent-avatar">${agent.icon}</div><span class="agent-status ${agent.status}">${agent.status.replace("_", " ")}</span></div><h3>${agent.name}</h3><div class="role">${agent.role}</div><p>${agent.description}</p><div class="agent-foot"><span>${agent.currentTask}</span><strong>${agent.model}</strong></div><div class="agent-meta">${agent.agentId || "no stable identity"} · ${agent.threadBinding?.threadId || "no thread binding"}<br>${(agent.taskHistory || []).length} task${(agent.taskHistory || []).length === 1 ? "" : "s"} · heartbeat ${agent.lastHeartbeat ? relativeTime(agent.lastHeartbeat) : "unknown"}</div></article>`).join("");
+  $("#agent-grid").innerHTML = office.agents.map((agent) => `<article class="agent-card"><div class="agent-top"><div class="agent-avatar">${escapeHtml(agent.icon)}</div><span class="agent-status ${escapeHtml(agent.status)}">${escapeHtml(agent.status.replace("_", " "))}</span></div><h3>${agentIdentity(agent)}</h3><div class="role">${escapeHtml(agent.role)}</div><p>${escapeHtml(agent.description)}</p><div class="agent-foot"><span>${escapeHtml(agent.currentTask)}</span><strong>${escapeHtml(agent.model)}</strong></div><div class="agent-meta">${escapeHtml(agent.agentId || "no stable identity")} · ${escapeHtml(agent.threadBinding?.threadId || "no thread binding")}<br>${(agent.taskHistory || []).length} task${(agent.taskHistory || []).length === 1 ? "" : "s"} · heartbeat ${agent.lastHeartbeat ? relativeTime(agent.lastHeartbeat) : "unknown"}</div></article>`).join("");
 }
 
 function renderSessions() {
-  $("#session-list").innerHTML = office.sessions.length ? office.sessions.map((session) => { const usage = session.usage || {}; return `<article class="session-card"><div><h3>${session.title}</h3><p>${session.status === "completed" ? "Delivered and reported by the CTO." : ["blocked", "paused"].includes(session.status) ? `Needs founder attention: ${session.error || "control policy pause"}.` : "CTO is coordinating this real agent session."}</p><div class="session-meta">${session.codexThreadId || "Responses API session"} · ${session.qaAttempts || 0}/${office.config.qaMaxAttempts} QA attempts · ${session.status} · ${(session.tasks || []).length} controlled tasks</div><div class="session-usage">Measured ${usage.measuredTokens || 0} · conservative ${usage.estimatedTokens || 0} · reserved ${usage.reservedTokens || 0} tokens</div><div class="task-updates">${(session.tasks || []).map((task) => `<div class="task-update"><b>${task.agentId}</b><span class="task-state ${task.status}">${task.status}</span><span>${task.measuredTokens || task.reservation || 0} tokens · ${task.usageSource || "pending"}</span><time>${task.lastHeartbeat ? relativeTime(task.lastHeartbeat) : "no heartbeat"}</time></div>`).join("") || `<span class="empty">Historical session—no task-level control records.</span>`}</div></div><button class="open-tab" data-thread="${session.codexThreadId || session.id}">View session ↗</button></article>`; }).join("") : `<div class="panel"><p class="empty">No real agent sessions yet. Add an idea and dispatch the CTO.</p></div>`;
+  $("#session-list").innerHTML = office.sessions.length ? office.sessions.map((session) => { const usage = session.usage || {}; return `<article class="session-card"><div><h3>${escapeHtml(session.title)}</h3><p>${session.status === "completed" ? "Delivered and reported by the CTO." : ["blocked", "paused"].includes(session.status) ? `Needs founder attention: ${escapeHtml(session.error || "control policy pause")}.` : "CTO is coordinating this real agent session."}</p><div class="session-meta">${escapeHtml(session.codexThreadId || "Responses API session")} · ${session.qaAttempts || 0}/${office.config.qaMaxAttempts} QA attempts · ${escapeHtml(session.status)} · ${(session.tasks || []).length} controlled tasks</div><div class="session-usage">Measured ${usage.measuredTokens || 0} · conservative ${usage.estimatedTokens || 0} · reserved ${usage.reservedTokens || 0} tokens</div><div class="task-updates">${(session.tasks || []).map((task) => `<div class="task-update">${agentIdentity(task, { className: "task-agent" })}<span class="task-state ${escapeHtml(task.status)}">${escapeHtml(task.status)}</span><span>${task.measuredTokens || task.reservation || 0} tokens · ${escapeHtml(task.usageSource || "pending")}</span><time>${task.lastHeartbeat ? relativeTime(task.lastHeartbeat) : "no heartbeat"}</time></div>`).join("") || `<span class="empty">Historical session—no task-level control records.</span>`}</div></div><button class="open-tab" data-thread="${escapeHtml(session.codexThreadId || session.id)}">View session ↗</button></article>`; }).join("") : `<div class="panel"><p class="empty">No real agent sessions yet. Add an idea and dispatch the CTO.</p></div>`;
 }
 
 function renderPolicy() {

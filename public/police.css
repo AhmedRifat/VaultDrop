@@ -27,13 +27,44 @@
 
 .task-update {
   display: grid;
-  grid-template-columns: 70px 70px 1fr auto;
+  grid-template-columns: minmax(150px, 1.2fr) 70px 1fr auto;
   gap: 8px;
   align-items: center;
   border-top: 1px solid #edf0ed;
   padding-top: 6px;
   color: #7f8b86;
   font: 9px "DM Mono";
+}
+
+.agent-identity {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.agent-department {
+  font: 10px "DM Mono";
+  font-weight: 400;
+  color: var(--green);
+  letter-spacing: .2px;
+}
+
+.task-agent {
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .task-update {
+    grid-template-columns: 1fr auto;
+  }
+
+  .task-update > :nth-child(3),
+  .task-update > time {
+    grid-column: 2;
+  }
 }
 
 .task-state {
