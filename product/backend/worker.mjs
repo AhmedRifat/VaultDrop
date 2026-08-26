@@ -4,7 +4,7 @@ import { R2BindingStore } from "./r2-binding.mjs";
 
 const known = new Set(["FILE_TOO_LARGE", "FILE_COUNT_EXCEEDED", "EXPIRY_OUT_OF_RANGE", "CUSTOM_EXPIRY_NOT_ALLOWED", "SHARE_EXPIRED", "SIZE_MISMATCH", "QUOTA_EXCEEDED", "UPLOAD_NOT_FOUND"]);
 function response(body, status, cors = {}) { return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } }); }
-function cors(request, env) { const origin = request.headers.get("origin"); const allowed = env.ALLOWED_ORIGINS?.split(",").map((x) => x.trim()).filter(Boolean) || []; if (!origin || !allowed.includes(origin)) return {}; return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET,POST,PUT,OPTIONS", "access-control-allow-headers": "content-type,x-upload-part", "vary": "Origin" }; }
+function cors(request, env) { const origin = request.headers.get("origin"); const allowed = env.ALLOWED_ORIGINS?.split(",").map((x) => x.trim().replace(/\/$/, "")).filter(Boolean) || []; if (!origin || !allowed.includes(origin.replace(/\/$/, ""))) return {}; return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET,POST,PUT,OPTIONS", "access-control-allow-headers": "content-type,x-upload-part,x-upload-nonce,x-upload-aad", "vary": "Origin" }; }
 function configured(env, metadata, objects) { return Boolean((env?.DB && env?.R2) || (metadata && objects)); }
 async function body(request, max = 30_000_000) { const value = await request.arrayBuffer(); if (value.byteLength > max) throw new Error("FILE_TOO_LARGE"); return new Uint8Array(value); }
 

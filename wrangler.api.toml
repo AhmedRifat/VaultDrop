@@ -3,9 +3,6 @@ main = "product/backend/worker-entry.mjs"
 compatibility_date = "2026-08-26"
 
 [vars]
-SUPABASE_URL = "https://YOUR_PROJECT.supabase.co"
+SUPABASE_URL = "https://qetexklzjkanohasmkjn.supabase.co"
 SUPABASE_BUCKET = "vaultdrop-private"
-ALLOWED_ORIGINS = "REPLACE_WITH_ALLOWED_HTTPS_ORIGIN"
-PUBLIC_ORIGIN = "REPLACE_WITH_API_ORIGIN"
-
-# Set DATABASE_URL and SUPABASE_SERVICE_ROLE_KEY with wrangler secret put.
+ALLOWED_ORIGINS = "https://vaultdrop-web.pages.dev"
