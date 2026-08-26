@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createUploadTransport, decryptEncryptedParts, encryptFile, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline.js';
+import { createApiUploadTransport, createUploadTransport, decryptEncryptedParts, encryptFile, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline.js';
 
 describe('encrypted browser upload pipeline', () => {
   it('round-trips plaintext and rejects tampering', async () => {
@@ -38,5 +38,23 @@ describe('encrypted browser upload pipeline', () => {
     const create = vi.fn();
     await expect(uploadEncryptedFile(new File(['secret'], 'x.txt'), { createUploadSession: create, uploadPart: vi.fn(), finalizeUpload: vi.fn() }, { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['absolute', 'https://uploads.example.test/part-1', 'https://uploads.example.test/part-1'],
+    ['relative', '/api/upload-sessions/session-1/parts/0', 'https://api.example.test/api/upload-sessions/session-1/parts/0']
+  ])('uses %s upload URLs without corrupting the request', async (_kind, uploadUrl, expectedUrl) => {
+    const calls = [];
+    const fetchImpl = vi.fn(async (url, init) => {
+      calls.push([url, init]);
+      return { ok: true, status: 200, json: async () => ({ uploadId: 'session-1', upload: { method: 'PUT', url: uploadUrl } }), text: async () => '' };
+    });
+    const transport = createApiUploadTransport({ baseUrl: 'https://api.example.test', fetchImpl });
+    const session = await transport.createUploadSession({ name: 'x.txt', size: 1, contentType: 'text/plain', manifest: {} });
+    await transport.uploadPart(session, 0, new Uint8Array([1]), { nonce: 'nonce', aad: 'aad' });
+
+    expect(calls[0][0]).toBe('https://api.example.test/api/upload-sessions');
+    expect(calls[1][0]).toBe(expectedUrl);
+    expect(calls[1][1].method).toBe('PUT');
   });
 });

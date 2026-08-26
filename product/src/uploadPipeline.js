@@ -11,8 +11,9 @@ export function createUploadTransport({ createUploadSession, uploadPart, finaliz
 }
 
 export function createApiUploadTransport({ baseUrl = '', fetchImpl = fetch, headers = {} } = {}) {
+  const resolveUrl = url => /^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(url) ? url : `${baseUrl}${url}`;
   const request = async (url, init) => {
-    const response = await fetchImpl(`${baseUrl}${url}`, { ...init, headers: { ...headers, ...(init.headers || {}) } });
+    const response = await fetchImpl(resolveUrl(url), { ...init, headers: { ...headers, ...(init.headers || {}) } });
     if (!response.ok) {
       const error = new Error((await response.text().catch(() => '')) || `Upload request failed (${response.status})`);
       error.status = response.status;
@@ -24,7 +25,7 @@ export function createApiUploadTransport({ baseUrl = '', fetchImpl = fetch, head
     createUploadSession: metadata => request('/api/upload-sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(metadata) }),
     uploadPart: async (session, index, ciphertext, metadata) => {
       const upload = session.upload;
-      const url = upload?.url || `${baseUrl}/api/upload-sessions/${encodeURIComponent(session.uploadId || session.id)}/parts/${index}`;
+      const url = upload?.url || `/api/upload-sessions/${encodeURIComponent(session.uploadId || session.id)}/parts/${index}`;
       return request(url, { method: upload?.method || 'PUT', body: ciphertext, headers: { 'content-type': 'application/octet-stream', 'x-upload-part': String(index), 'x-upload-nonce': metadata.nonce, 'x-upload-aad': metadata.aad } });
     },
     finalizeUpload: (session, manifest) => request(`/api/upload-sessions/${encodeURIComponent(session.uploadId || session.id)}/finalize`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ manifest }) })
