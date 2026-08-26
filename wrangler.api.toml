@@ -4,5 +4,6 @@ compatibility_date = "2026-08-26"
 
 [vars]
 SUPABASE_URL = "https://qetexklzjkanohasmkjn.supabase.co"
+SUPABASE_STORAGE_URL = "https://qetexklzjkanohasmkjn.storage.supabase.co"
 SUPABASE_BUCKET = "vaultdrop-private"
 ALLOWED_ORIGINS = "https://vaultdrop-web.pages.dev"

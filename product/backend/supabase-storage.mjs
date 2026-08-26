@@ -1,10 +1,11 @@
 export class SupabaseStorage {
-  constructor({ url, serviceRoleKey, bucket, fetchImpl = fetch }) {
+  constructor({ url, storageUrl = url, serviceRoleKey, bucket, fetchImpl = fetch }) {
     const normalizedUrl = typeof url === "string" ? url.trim() : url;
+    const normalizedStorageUrl = typeof storageUrl === "string" ? storageUrl.trim() : storageUrl;
     const normalizedKey = typeof serviceRoleKey === "string" ? serviceRoleKey.trim() : serviceRoleKey;
     const normalizedBucket = typeof bucket === "string" ? bucket.trim() : bucket;
-    if (!normalizedUrl || !normalizedKey || !normalizedBucket) throw new Error("SUPABASE_PROVIDER_NOT_CONFIGURED");
-    this.url = normalizedUrl.replace(/\/$/, ""); this.serviceRoleKey = normalizedKey; this.bucket = normalizedBucket; this.fetch = fetchImpl; this.capability = "supabase-parts";
+    if (!normalizedUrl || !normalizedStorageUrl || !normalizedKey || !normalizedBucket) throw new Error("SUPABASE_PROVIDER_NOT_CONFIGURED");
+    this.url = normalizedUrl.replace(/\/$/, ""); this.storageUrl = normalizedStorageUrl.replace(/\/$/, ""); this.serviceRoleKey = normalizedKey; this.bucket = normalizedBucket; this.fetch = fetchImpl; this.capability = "supabase-parts";
   }
   headers(extra = {}) {
     const headers = { apikey: this.serviceRoleKey, ...extra };
@@ -14,12 +15,12 @@ export class SupabaseStorage {
     return headers;
   }
   path(objectKey, partNumber) { return `${objectKey}/part-${partNumber}`; }
-  endpoint(key) { return `${this.url}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`; }
+  endpoint(key) { return `${this.storageUrl}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`; }
   static fetchErrorClass(error) { return error?.name === "TypeError" && /url|invalid/i.test(String(error?.message || "")) ? "invalid_url" : "fetch_exception"; }
   async createUpload({ objectKey }) { return { uploadId: objectKey }; }
   async probe() {
     let response;
-    try { response = await this.fetch(`${this.url}/storage/v1/bucket/${encodeURIComponent(this.bucket)}`, { method: "GET", headers: this.headers() }); } catch (cause) { const error = new Error("SUPABASE_HEALTH_PROBE_FAILED"); error.errorClass = SupabaseStorage.fetchErrorClass(cause); throw error; }
+    try { response = await this.fetch(`${this.storageUrl}/storage/v1/bucket/${encodeURIComponent(this.bucket)}`, { method: "GET", headers: this.headers() }); } catch (cause) { const error = new Error("SUPABASE_HEALTH_PROBE_FAILED"); error.errorClass = SupabaseStorage.fetchErrorClass(cause); throw error; }
     if (!response.ok) { const error = new Error("SUPABASE_HEALTH_PROBE_FAILED"); error.providerStatus = response.status; error.errorClass = "provider_http"; throw error; }
     return { providerStatus: response.status };
   }

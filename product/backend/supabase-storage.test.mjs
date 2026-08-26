@@ -34,6 +34,16 @@ test("Supabase bucket probe uses authenticated key headers without exposing prov
   await legacy.probe(); assert.equal(seen[1].headers.Authorization, "Bearer legacy.jwt.redacted");
 });
 
+test("Supabase storage requests use the dedicated host when configured and project fallback otherwise", async () => {
+  const urls = [];
+  const fetchImpl = async (url) => { urls.push(url); return new Response(null, { status: 200 }); };
+  const dedicated = new SupabaseStorage({ url: "https://project.supabase.co", storageUrl: " https://project.storage.supabase.co/ ", serviceRoleKey: "sb_secret_redacted", bucket: "private", fetchImpl });
+  await dedicated.probe(); await dedicated.getPart({ objectKey: "objects/opaque", partNumber: 1 });
+  assert.equal(urls[0], "https://project.storage.supabase.co/storage/v1/bucket/private"); assert.match(urls[1], /^https:\/\/project\.storage\.supabase\.co\/storage\/v1\/object\/private\//);
+  const fallback = new SupabaseStorage({ url: "https://project.supabase.co", serviceRoleKey: "sb_secret_redacted", bucket: "private", fetchImpl });
+  await fallback.probe(); assert.equal(urls[2], "https://project.supabase.co/storage/v1/bucket/private");
+});
+
 test("Supabase configuration trims deployment whitespace before probing", async () => {
   let call;
   const store = new SupabaseStorage({ url: " https://project.supabase.co/\n", serviceRoleKey: " legacy.jwt.redacted\r\n", bucket: " private \t", fetchImpl: async (url, init) => { call = { url, headers: init.headers }; return new Response(null, { status: 200 }); } });
