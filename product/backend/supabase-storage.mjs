@@ -1,5 +1,5 @@
 export class SupabaseStorage {
-  constructor({ url, storageUrl = url, serviceRoleKey, bucket, fetchImpl = fetch }) {
+  constructor({ url, storageUrl = url, serviceRoleKey, bucket, fetchImpl = (...args) => globalThis.fetch(...args) }) {
     const normalizedUrl = typeof url === "string" ? url.trim() : url;
     const normalizedStorageUrl = typeof storageUrl === "string" ? storageUrl.trim() : storageUrl;
     const normalizedKey = typeof serviceRoleKey === "string" ? serviceRoleKey.trim() : serviceRoleKey;
