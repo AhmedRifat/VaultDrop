@@ -10,7 +10,7 @@ export class SupabaseStorage {
   async uploadPart({ uploadId, partNumber, ciphertext }) {
     let response;
     try { response = await this.fetch(this.endpoint(this.path(uploadId, partNumber)), { method: "POST", headers: this.headers({ "content-type": "application/octet-stream", "x-upsert": "false" }), body: ciphertext }); } catch { throw new Error("SUPABASE_UPLOAD_FAILED"); }
-    if (!response.ok) throw new Error("SUPABASE_UPLOAD_FAILED");
+    if (!response.ok) { const error = new Error("SUPABASE_UPLOAD_FAILED"); error.providerStatus = response.status; throw error; }
     return { etag: response.headers.get("etag") || `part-${partNumber}-${ciphertext.length}`, sizeBytes: ciphertext.length };
   }
   async complete({ parts }) { return { confirmed: true, sizeBytes: parts.reduce((total, part) => total + part.sizeBytes, 0), checksum: null }; }
