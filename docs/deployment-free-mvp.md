@@ -25,7 +25,7 @@ npm run build
 npm test
 ```
 
-Deploy the resulting `product/dist` to Cloudflare Pages with the dashboard or `npx wrangler pages deploy product/dist --project-name <project>`. The repository root now exposes a safe static build bridge in `package.json` and `wrangler.toml`; it installs from `product/package-lock.json` and emits only `product/dist`. Set `VITE_DEPLOY_ENV=preview` for branch previews. Production must use a separate Pages environment and custom HTTPS domain. `_headers` supplies baseline browser security headers and `_redirects` supports the SPA routes.
+Deploy the resulting `product/dist` to Cloudflare Pages with the dashboard or `npx wrangler pages deploy product/dist --project-name vaultdrop-pages`. The repository root now exposes a safe static build bridge in `package.json` and `wrangler.toml`; it installs from `product/package-lock.json` and emits only `product/dist`. Set `VITE_DEPLOY_ENV=preview` for branch previews. Production must use a separate Pages environment and custom HTTPS domain. `_headers` supplies baseline browser security headers and `_redirects` supports the SPA routes.
 
 ### Cloudflare Pages Git settings
 
@@ -47,6 +47,25 @@ Use one of these equivalent configurations; do not combine them:
 - Environment variable: `NODE_VERSION=20`
 
 If the dashboard still uses the repository root with `npm run build` but output `dist`, or uses `product` as root while outputting `product/dist`, the build can succeed yet Pages publish the wrong directory or fail with a missing output directory. The root configuration is the intended Git integration default for this monorepo.
+
+### Correction for the Cloudflare log
+
+Cloudflare's `bun install` step is not the failure. The failure occurs when a Pages project is followed by `npx wrangler deploy`: that command is the Worker deployment flow and expects a Worker entrypoint or Worker assets. This repository intentionally has neither, because the current API is a blocked Node server and must not be deployed as a Worker.
+
+For the current Pages Git project, use exactly:
+
+- Root directory: blank (`/`)
+- Build command: `npm run build`
+- Build output directory: `product/dist`
+- Do not add `npx wrangler deploy` as a post-build or deploy command.
+
+If a UI or manual workflow requires a deploy command, use only:
+
+```text
+npx wrangler pages deploy product/dist --project-name vaultdrop-pages
+```
+
+Never substitute `npx wrangler deploy`. The `pages_build_output_dir = "product/dist"` setting in `wrangler.toml` identifies the static Pages output directory; it is not a Worker entrypoint and does not create or configure an API Worker. No repository config change beyond the existing static build bridge is needed for this log; correct the Cloudflare project command/settings instead.
 
 The current product deliberately uses `createLocalPreviewTransport()` by default. Keep it for previews until the Worker adapter passes the API smoke test; never point production at the local transport.
 
