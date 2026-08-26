@@ -2,6 +2,7 @@ node_modules/
 .env
 *.log
 product/dist/
+.wrangler-api-dry-run/
 
 # Beads / Dolt files (added by bd init)
 .dolt/

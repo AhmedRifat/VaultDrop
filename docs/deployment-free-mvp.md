@@ -14,6 +14,32 @@ Browser (HTTPS, AES-GCM in browser; key remains after #)
 
 The current `product/backend/http-api.mjs` is a Node `http.Server`, and the current stores are in-memory/local. It cannot be placed in a Worker without changing its runtime and persistence model. `R2ObjectStore` is an interface only; it does not yet implement an S3/R2 presigner or multipart lifecycle. Do not deploy the current API as a production Worker. The safe deliverable is the static Pages baseline and provider-neutral contracts below.
 
+## Worker API boundary (Backend issue 9e5.1)
+
+`product/backend/worker.mjs` exports a Cloudflare-compatible `fetch` handler. Configure it with an injected Neon serverless `sql` function and private R2 binding through `createConfiguredWorker({ sql, bucket, publicOrigin })`. Required Cloudflare configuration is:
+
+- R2 binding `R2`: private production bucket; do not expose its credentials.
+- Secret `DATABASE_URL` for the Neon serverless SQL client, or the platform's equivalent Neon connection secret used to construct the injected parameterized `sql` function.
+- Variable `ALLOWED_ORIGINS`: comma-separated exact HTTPS origins; no wildcard in production.
+- Variable `PUBLIC_ORIGIN`: canonical API/web origin used for returned share links.
+- Optional `R2_PREFIX`: environment-specific object namespace such as `vaultdrop/preview/` or `vaultdrop/prod/`.
+
+The Worker-mediated path does not require R2 access keys. If a future presigning implementation is selected instead, keep `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in Cloudflare secret storage only; never add them to `VITE_*`, source, logs, URLs, or database rows. Missing `R2` or Neon configuration returns degraded `/healthz` and rejects API writes with `PROVIDER_NOT_CONFIGURED`.
+
+Provider-compatible tests currently use redacted local adapters and a fake parameter-capture SQL function. Before production release, run the same routes against disposable Neon/R2 resources, verify private-bucket access, multipart abort/orphan cleanup, expiry deletion, CORS, and rollback. No provider credentials or connection string are present in this repository.
+
+### API Worker deployment wiring and one-time setup
+
+`product/backend/worker-entry.mjs` is now the separate API Worker entry and imports `@neondatabase/serverless`; `wrangler.toml` remains the static Pages configuration. Before deployment, replace the clearly marked placeholders in `wrangler.api.toml`, then run once:
+
+```text
+npx wrangler r2 bucket create <private-bucket-name>
+npx wrangler secret put DATABASE_URL --config wrangler.api.toml
+npx wrangler deploy --config wrangler.api.toml
+```
+
+Keep the R2 bucket private. Set `R2` to the created bucket in `wrangler.api.toml`, set exact HTTPS `ALLOWED_ORIGINS` and `PUBLIC_ORIGIN`, and keep `DATABASE_URL` in Wrangler's secret store. Do not put credentials in `VITE_*` variables or source. `npx wrangler deploy --config wrangler.api.toml --dry-run` was verified locally; real provider health/smoke verification remains pending because no Neon/R2 resources or credentials were supplied.
+
 ## What is verified
 
 From a fresh checkout:

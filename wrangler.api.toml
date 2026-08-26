@@ -1,0 +1,15 @@
+name = "vaultdrop-api"
+main = "product/backend/worker-entry.mjs"
+compatibility_date = "2026-08-26"
+
+[[r2_buckets]]
+binding = "R2"
+# Replace this explicit placeholder with the founder-owned private R2 bucket name before deploy.
+bucket_name = "vaultdrop-replace-me"
+
+[vars]
+# Replace these placeholders with the founder-owned HTTPS origins before deploy.
+ALLOWED_ORIGINS = "REPLACE_WITH_ALLOWED_HTTPS_ORIGIN"
+PUBLIC_ORIGIN = "REPLACE_WITH_API_ORIGIN"
+
+# Set DATABASE_URL with: npx wrangler secret put DATABASE_URL --config wrangler.api.toml

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createUploadTransport, decryptEncryptedParts, encryptFile, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline';
+import { createUploadTransport, decryptEncryptedParts, encryptFile, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline.js';
 
 describe('encrypted browser upload pipeline', () => {
   it('round-trips plaintext and rejects tampering', async () => {

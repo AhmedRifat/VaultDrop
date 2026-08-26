@@ -23,11 +23,29 @@ export function createApiUploadTransport({ baseUrl = '', fetchImpl = fetch, head
   return createUploadTransport({
     createUploadSession: metadata => request('/api/upload-sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(metadata) }),
     uploadPart: async (session, index, ciphertext, metadata) => {
-      const upload = session.upload || session;
-      return request(upload.url, { method: upload.method || 'PUT', body: ciphertext, headers: { 'content-type': 'application/octet-stream', 'x-upload-part': String(index), 'x-upload-nonce': metadata.nonce, 'x-upload-aad': metadata.aad } });
+      const upload = session.upload;
+      const url = upload?.url || `${baseUrl}/api/upload-sessions/${encodeURIComponent(session.uploadId || session.id)}/parts/${index}`;
+      return request(url, { method: upload?.method || 'PUT', body: ciphertext, headers: { 'content-type': 'application/octet-stream', 'x-upload-part': String(index), 'x-upload-nonce': metadata.nonce, 'x-upload-aad': metadata.aad } });
     },
     finalizeUpload: (session, manifest) => request(`/api/upload-sessions/${encodeURIComponent(session.uploadId || session.id)}/finalize`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ manifest }) })
   });
+}
+
+export function createApiShareTransport({ baseUrl = '', fetchImpl = fetch, headers = {} } = {}) {
+  const request = async (url, init = {}) => {
+    const response = await fetchImpl(`${baseUrl}${url}`, { ...init, headers: { ...headers, ...(init.headers || {}) } });
+    if (!response.ok) { const error = new Error(response.status === 404 ? 'This share is unavailable or invalid.' : response.status === 410 ? 'This share has expired.' : `Share request failed (${response.status})`); error.status = response.status; throw error; }
+    return response.json();
+  };
+  return {
+    getShare: slug => request(`/api/shares/${encodeURIComponent(slug)}`),
+    downloadCiphertext: async share => {
+      if (share.ciphertext) return share.ciphertext instanceof Uint8Array ? share.ciphertext : new Uint8Array(share.ciphertext);
+      const response = await fetchImpl(share.downloadUrl, { headers });
+      if (!response.ok) throw new Error(response.status === 410 ? 'This share has expired.' : 'The encrypted file could not be downloaded.');
+      return new Uint8Array(await response.arrayBuffer());
+    }
+  };
 }
 
 export function createLocalPreviewTransport() {
@@ -100,6 +118,26 @@ export async function decryptEncryptedParts(parts, manifest, keyBytes) {
   const output = [];
   for (const part of parts) output.push(new Uint8Array(await cryptoApi().subtle.decrypt({ name: 'AES-GCM', iv: base64ToBytes(part.nonce), additionalData: base64ToBytes(part.aad) }, key, part.ciphertext)));
   return new Blob(output);
+}
+
+export async function openEncryptedShare(slug, fragment, transport, { signal, onProgress } = {}) {
+  if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
+  const keyBytes = decodeFragmentKey(fragment);
+  const share = await transport.getShare(slug);
+  if (!share?.manifest || !Array.isArray(share.manifest.parts)) throw new Error('The share metadata is incomplete.');
+  const encryptedParts = [];
+  const sourceParts = share.parts || share.manifest.parts;
+  for (let index = 0; index < sourceParts.length; index++) {
+    if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
+    const descriptor = sourceParts[index];
+    const ciphertext = descriptor.ciphertext ? (descriptor.ciphertext instanceof Uint8Array ? descriptor.ciphertext : new Uint8Array(descriptor.ciphertext)) : await transport.downloadCiphertext({ ...share, downloadUrl: descriptor.downloadUrl || share.downloadUrl });
+    encryptedParts.push({ ...descriptor, ciphertext });
+    onProgress?.(Math.round(((index + 1) / sourceParts.length) * 80));
+  }
+  let blob;
+  try { blob = await decryptEncryptedParts(encryptedParts, share.manifest, keyBytes); } catch (error) { error.code = 'TAMPER_OR_WRONG_KEY'; throw error; }
+  onProgress?.(100);
+  return { blob, name: share.name || share.fileName || 'download', type: share.contentType || share.type || 'application/octet-stream', expiresAt: share.expiresAt };
 }
 
 export { CHUNK_SIZE, bytesToBase64, base64ToBytes };

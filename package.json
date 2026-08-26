@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "dependencies": { "@neondatabase/serverless": "^1.1.0" },
   "scripts": {
     "build": "npm --prefix product ci --no-audit --no-fund && npm --prefix product run build",
     "test:product": "npm --prefix product test",
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "test": "node --test --test-isolation=none"
+    "test": "node --test --test-isolation=none test/*.test.mjs product/backend/*.test.mjs"
   }
 }

@@ -2,7 +2,8 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
-import { App } from './main.jsx';
+import { App, ShareViewer } from './main.jsx';
+import { encodeFragmentKey, encryptFile } from './uploadPipeline';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -100,5 +101,22 @@ describe('upload UI vertical slice', () => {
     expect(links.map(link => link.getAttribute('href'))).toEqual(expect.arrayContaining(['#how', '#security', '#pricing', '#help', '#privacy', '#terms']));
     expect([...host.querySelectorAll('button, a')].every(control => control.tabIndex >= 0)).toBe(true);
     root.unmount();
+  });
+
+  it('opens a share, decrypts locally, preserves filename/type, and offers download', async () => {
+    const encrypted = await encryptFile(new File(['hello share'], 'greeting.txt', { type: 'text/plain' }), { chunkSize: 4 });
+    window.location.hash = `#${encodeFragmentKey(encrypted.keyBytes)}`;
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    const shareTransport = { getShare: vi.fn(async () => ({ name: 'greeting.txt', contentType: 'text/plain', manifest: encrypted.manifest, parts: encrypted.parts })), downloadCiphertext: vi.fn() };
+    await act(async () => root.render(<ShareViewer slug="share-1" shareTransport={shareTransport}/>));
+    await act(async () => new Promise(resolve => setTimeout(resolve, 30)));
+    expect(host.textContent).toContain('greeting.txt');
+    expect(host.textContent).toContain('Authenticated locally');
+    expect(host.querySelector('a[download]').getAttribute('download')).toBe('greeting.txt');
+    expect(shareTransport.getShare).toHaveBeenCalledWith('share-1');
+    root.unmount();
+    window.location.hash = '';
   });
 });
