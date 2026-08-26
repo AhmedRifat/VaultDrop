@@ -2,7 +2,7 @@ import { UploadService } from "./upload-service.mjs";
 import { NeonMetadataStore } from "./neon-metadata.mjs";
 import { R2BindingStore } from "./r2-binding.mjs";
 
-const known = new Set(["FILE_TOO_LARGE", "FILE_COUNT_EXCEEDED", "EXPIRY_OUT_OF_RANGE", "CUSTOM_EXPIRY_NOT_ALLOWED", "SHARE_EXPIRED", "SIZE_MISMATCH", "QUOTA_EXCEEDED", "UPLOAD_NOT_FOUND"]);
+const known = new Set(["FILE_TOO_LARGE", "FILE_COUNT_EXCEEDED", "EXPIRY_OUT_OF_RANGE", "CUSTOM_EXPIRY_NOT_ALLOWED", "SHARE_EXPIRED", "SIZE_MISMATCH", "QUOTA_EXCEEDED", "UPLOAD_NOT_FOUND", "SUPABASE_UPLOAD_FAILED", "SUPABASE_PROVIDER_NOT_CONFIGURED", "PROVIDER_SCHEMA_MISMATCH"]);
 function response(body, status, cors = {}) { return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors } }); }
 function cors(request, env) { const origin = request.headers.get("origin"); const allowed = env.ALLOWED_ORIGINS?.split(",").map((x) => x.trim().replace(/\/$/, "")).filter(Boolean) || []; if (!origin || !allowed.includes(origin.replace(/\/$/, ""))) return {}; return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET,POST,PUT,OPTIONS", "access-control-allow-headers": "content-type,x-upload-part,x-upload-nonce,x-upload-aad", "vary": "Origin" }; }
 function configured(env, metadata, objects) { return Boolean((env?.DB && env?.R2) || (metadata && objects)); }
@@ -21,7 +21,7 @@ export function createWorkerHandler({ metadata, objects, publicOrigin = "" } = {
       match = url.pathname.match(/^\/api\/upload-sessions\/([^/]+)\/parts$/);
       if (request.method === "PUT" && match) return response(await service.uploadPart({ uploadId: match[1], partNumber: Number(request.headers.get("x-upload-part")) + 1, ciphertext: await body(request) }), 200, headers);
       match = url.pathname.match(/^\/api\/upload-sessions\/([^/]+)\/parts\/([0-9]+)$/);
-      if (request.method === "PUT" && match) return response(await service.uploadPart({ uploadId: match[1], partNumber: Number(match[2]), ciphertext: await body(request) }), 200, headers);
+      if (request.method === "PUT" && match) return response(await service.uploadPart({ uploadId: match[1], partNumber: Number(match[2]) + 1, ciphertext: await body(request) }), 200, headers);
       match = url.pathname.match(/^\/api\/upload-sessions\/([^/]+)\/finalize$/);
       if (request.method === "POST" && match) { const result = await service.finalize({ uploadId: match[1] }); if (publicOrigin) result.shareUrl = `${publicOrigin}${result.shareUrl}`; return response(result, 200, headers); }
       match = url.pathname.match(/^\/api\/shares\/([^/]+)$/);
@@ -29,7 +29,7 @@ export function createWorkerHandler({ metadata, objects, publicOrigin = "" } = {
       match = url.pathname.match(/^\/api\/shares\/([^/]+)\/download$/);
       if (request.method === "GET" && match) { const record = await metadata.getBySlug(match[1]); if (!record || record.status !== "active" || new Date(record.expiresAt) <= new Date()) throw new Error("SHARE_EXPIRED"); const part = Number(url.searchParams.get("part")); if (!Number.isInteger(part) || part < 1) throw new Error("PART_REQUIRED"); const object = await objects.getPart({ objectKey: record.objectKey, partNumber: part }); return new Response(object.body, { status: 200, headers: { ...headers, "content-type": record.contentType || "application/octet-stream", "cache-control": "private, no-store" } }); }
       return response({ error: "NOT_FOUND" }, 404, headers);
-    } catch (error) { const code = known.has(error.message) ? error.message : error.message === "PROVIDER_NOT_CONFIGURED" ? error.message : "REQUEST_INVALID"; return response({ error: code }, code === "PROVIDER_NOT_CONFIGURED" ? 503 : 400, headers); }
+    } catch (error) { const schemaFailure = /column .* does not exist|relation .* does not exist/i.test(error.message || ""); const code = known.has(error.message) ? error.message : schemaFailure ? "PROVIDER_SCHEMA_MISMATCH" : error.message === "PROVIDER_NOT_CONFIGURED" ? error.message : "REQUEST_INVALID"; return response({ error: code }, ["PROVIDER_NOT_CONFIGURED", "SUPABASE_PROVIDER_NOT_CONFIGURED", "PROVIDER_SCHEMA_MISMATCH"].includes(code) ? 503 : 400, headers); }
   };
 }
 

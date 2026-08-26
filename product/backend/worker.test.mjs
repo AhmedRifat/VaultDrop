@@ -30,6 +30,19 @@ test("worker fetch routes create, part, finalize, and retrieve without a URL key
   const retrieved = await handler(new Request(metadataResult.parts[0].downloadUrl), env); assert.equal(retrieved.status, 200); assert.equal(await retrieved.text(), "abc");
 });
 
+test("worker converts zero-based browser part indexes to one-based storage parts", async () => {
+  const calls = [];
+  const metadata = {
+    async get() { return { id: "upload-1", status: "uploading", expiresAt: new Date(Date.now() + 60_000).toISOString(), providerUploadId: "provider-1" }; },
+    async appendProviderPart(id, part) { calls.push({ id, part }); }
+  };
+  const objects = { capability: "supabase-parts", async uploadPart(input) { calls.push(input); return { etag: "etag", sizeBytes: input.ciphertext.length }; } };
+  const handler = createWorkerHandler({ metadata, objects });
+  const response = await handler(new Request("https://api.test/api/upload-sessions/upload-1/parts/0", { method: "PUT", body: new Uint8Array([1]), headers: { origin: "https://app.test", "x-upload-part": "0" } }), { ALLOWED_ORIGINS: "https://app.test" });
+  assert.equal(response.status, 200);
+  assert.equal(calls[0].partNumber, 1);
+});
+
 test("Neon adapter only emits parameterized metadata SQL", async () => {
   const calls = []; const sql = async (query, params) => { calls.push({ query, params }); return []; };
   const { NeonMetadataStore } = await import("./neon-metadata.mjs"); const store = new NeonMetadataStore({ sql });
