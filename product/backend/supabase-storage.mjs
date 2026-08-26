@@ -1,7 +1,10 @@
 export class SupabaseStorage {
   constructor({ url, serviceRoleKey, bucket, fetchImpl = fetch }) {
-    if (!url || !serviceRoleKey || !bucket) throw new Error("SUPABASE_PROVIDER_NOT_CONFIGURED");
-    this.url = url.replace(/\/$/, ""); this.serviceRoleKey = serviceRoleKey; this.bucket = bucket; this.fetch = fetchImpl; this.capability = "supabase-parts";
+    const normalizedUrl = typeof url === "string" ? url.trim() : url;
+    const normalizedKey = typeof serviceRoleKey === "string" ? serviceRoleKey.trim() : serviceRoleKey;
+    const normalizedBucket = typeof bucket === "string" ? bucket.trim() : bucket;
+    if (!normalizedUrl || !normalizedKey || !normalizedBucket) throw new Error("SUPABASE_PROVIDER_NOT_CONFIGURED");
+    this.url = normalizedUrl.replace(/\/$/, ""); this.serviceRoleKey = normalizedKey; this.bucket = normalizedBucket; this.fetch = fetchImpl; this.capability = "supabase-parts";
   }
   headers(extra = {}) {
     const headers = { apikey: this.serviceRoleKey, ...extra };

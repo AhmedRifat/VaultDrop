@@ -34,6 +34,15 @@ test("Supabase bucket probe uses authenticated key headers without exposing prov
   await legacy.probe(); assert.equal(seen[1].headers.Authorization, "Bearer legacy.jwt.redacted");
 });
 
+test("Supabase configuration trims deployment whitespace before probing", async () => {
+  let call;
+  const store = new SupabaseStorage({ url: " https://project.supabase.co/\n", serviceRoleKey: " legacy.jwt.redacted\r\n", bucket: " private \t", fetchImpl: async (url, init) => { call = { url, headers: init.headers }; return new Response(null, { status: 200 }); } });
+  assert.deepEqual(await store.probe(), { providerStatus: 200 });
+  assert.equal(call.url, "https://project.supabase.co/storage/v1/bucket/private");
+  assert.equal(call.headers.apikey, "legacy.jwt.redacted");
+  assert.equal(call.headers.Authorization, "Bearer legacy.jwt.redacted");
+});
+
 test("Supabase transport failures are classified without provider response leakage", async () => {
   const store = new SupabaseStorage({ url: "https://project.supabase.co", serviceRoleKey: "redacted", bucket: "private", fetchImpl: async () => { throw new Error("network detail with secret"); } });
   await assert.rejects(() => store.uploadPart({ uploadId: "objects/opaque", partNumber: 1, ciphertext: new Uint8Array([1]) }), error => error.message === "SUPABASE_UPLOAD_FAILED" && error.providerStatus === undefined);
