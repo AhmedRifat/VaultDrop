@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createWorkerHandler } from "./worker.mjs";
+import { createWorkerHandler, classifyWorkerError } from "./worker.mjs";
 import { UploadService } from "./upload-service.mjs";
 import { LocalMetadataStore } from "./metadata-local.mjs";
 import { LocalObjectStore } from "./storage.mjs";
@@ -48,4 +48,17 @@ test("Neon adapter only emits parameterized metadata SQL", async () => {
   const { NeonMetadataStore } = await import("./neon-metadata.mjs"); const store = new NeonMetadataStore({ sql });
   await store.getBySlug("opaque-slug");
   assert.equal(calls.length, 1); assert.equal(calls[0].query.includes("$1"), true); assert.deepEqual(calls[0].params, ["opaque-slug"]);
+});
+
+test("diagnostics classify provider failures without logging request data", async () => {
+  assert.equal(classifyWorkerError(new Error("column manifest_jsonb does not exist"), "create"), "schema");
+  assert.equal(classifyWorkerError(new Error("SUPABASE_UPLOAD_FAILED"), "upload"), "provider");
+  const lines = []; const original = console.warn; console.warn = (line) => lines.push(line);
+  try {
+    const handler = createWorkerHandler({ metadata: { async insert() { throw new Error("column manifest_jsonb does not exist; DATABASE_URL=secret"); } }, objects: { capability: "supabase-parts" } });
+    const requestBody = JSON.stringify({ name: "private.png", manifest: { parts: [{ size: 1, nonce: "raw-key", aad: "plain" }] } });
+    const response = await handler(new Request("https://api.test/api/upload-sessions", { method: "POST", body: requestBody }), {});
+    assert.equal(response.status, 503); assert.equal((await response.json()).error, "PROVIDER_SCHEMA_MISMATCH");
+  } finally { console.warn = original; }
+  assert.equal(lines.length, 1); assert.equal(lines[0].includes("DATABASE_URL"), false); assert.equal(lines[0].includes("private.png"), false); assert.equal(lines[0].includes("raw-key"), false); assert.match(lines[0], /"stage":"create"/); assert.match(lines[0], /"errorClass":"schema"/);
 });
