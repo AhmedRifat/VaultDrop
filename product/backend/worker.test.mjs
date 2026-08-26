@@ -22,7 +22,7 @@ test("worker fetch routes create, part, finalize, and retrieve without a URL key
   const handler = createWorkerHandler({ metadata, objects, publicOrigin: "https://app.test" });
   const env = { ALLOWED_ORIGINS: "https://app.test" };
   const create = await handler(new Request("https://api.test/api/upload-sessions", { method: "POST", body: JSON.stringify({ tier: "anonymous", name: "photo.bin", contentType: "application/octet-stream", size: 3, manifest: { v: 1, alg: "AES-256-GCM", size: 1, parts: [{ index: 0, nonce: "nonce", aad: "aad", size: 3 }] } }), headers: { "content-type": "application/json", origin: "https://app.test" } }), env);
-  assert.equal(create.status, 201); const session = await create.json();
+  assert.equal(create.status, 201); const session = await create.json(); assert.match(session.upload.url, /^\/api\/upload-sessions\/[^/]+\/parts$/);
   const part = await handler(new Request(`https://api.test/api/upload-sessions/${session.uploadId}/parts`, { method: "PUT", body: "abc", headers: { "x-upload-part": "0" } }), env); assert.equal(part.status, 200);
   const finish = await handler(new Request(`https://api.test/api/upload-sessions/${session.uploadId}/finalize`, { method: "POST" }), env); const result = await finish.json();
   assert.equal(result.shareUrl.startsWith("https://app.test/share/"), true); assert.equal(result.shareUrl.includes("#"), false);

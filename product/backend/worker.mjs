@@ -24,7 +24,7 @@ export function createWorkerHandler({ metadata, objects, publicOrigin = "" } = {
       if (!metadata || !objects) return response({ error: "PROVIDER_NOT_CONFIGURED" }, 503, headers);
       const service = new UploadService({ metadata, objects });
       let match = url.pathname.match(/^\/api\/upload-sessions$/);
-      if (request.method === "POST" && match) { stage = "create"; const result = await service.createSession(await request.json()); result.upload.url = `${url.origin}/api/upload-sessions/${result.uploadId}/parts`; return response(result, 201, { ...headers, "x-request-id": requestId }); }
+      if (request.method === "POST" && match) { stage = "create"; const result = await service.createSession(await request.json()); result.upload.url = `/api/upload-sessions/${result.uploadId}/parts`; return response(result, 201, { ...headers, "x-request-id": requestId }); }
       match = url.pathname.match(/^\/api\/upload-sessions\/([^/]+)\/parts$/);
       if (request.method === "PUT" && match) { stage = "upload"; return response(await service.uploadPart({ uploadId: match[1], partNumber: Number(request.headers.get("x-upload-part")) + 1, ciphertext: await body(request) }), 200, { ...headers, "x-request-id": requestId }); }
       match = url.pathname.match(/^\/api\/upload-sessions\/([^/]+)\/parts\/([0-9]+)$/);
