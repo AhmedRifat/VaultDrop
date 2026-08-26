@@ -3,7 +3,13 @@ export class SupabaseStorage {
     if (!url || !serviceRoleKey || !bucket) throw new Error("SUPABASE_PROVIDER_NOT_CONFIGURED");
     this.url = url.replace(/\/$/, ""); this.serviceRoleKey = serviceRoleKey; this.bucket = bucket; this.fetch = fetchImpl; this.capability = "supabase-parts";
   }
-  headers(extra = {}) { return { apikey: this.serviceRoleKey, Authorization: `Bearer ${this.serviceRoleKey}`, ...extra }; }
+  headers(extra = {}) {
+    const headers = { apikey: this.serviceRoleKey, ...extra };
+    // New sb_secret_* keys are opaque API keys, not JWTs. Sending them as a
+    // bearer token can make Supabase reject an otherwise valid request.
+    if (!this.serviceRoleKey.startsWith("sb_secret_")) headers.Authorization = `Bearer ${this.serviceRoleKey}`;
+    return headers;
+  }
   path(objectKey, partNumber) { return `${objectKey}/part-${partNumber}`; }
   endpoint(key) { return `${this.url}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`; }
   async createUpload({ objectKey }) { return { uploadId: objectKey }; }
