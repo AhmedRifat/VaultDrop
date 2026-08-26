@@ -1,0 +1,1346 @@
+{
+  "config": {
+    "workspaceName": "Northstar Studio",
+    "qaMaxAttempts": 2,
+    "heartbeatMs": 5000,
+    "autoDispatch": true,
+    "codexBridgeEnabled": false,
+    "sessionTokenLimit": 30000,
+    "warningThreshold": 0.2,
+    "hardStopThreshold": 0.3
+  },
+  "usage": {
+    "usedTokens": 13640,
+    "reservedTokens": 0,
+    "lastReset": "2026-08-24T00:00:00.000Z"
+  },
+  "agents": [
+    {
+      "id": "cto",
+      "name": "CTO",
+      "role": "Orchestrator",
+      "icon": "⌘",
+      "status": "completed",
+      "model": "gpt-5.6-luna",
+      "description": "Prioritizes the backlog, delegates work, and reports outcomes.",
+      "lastHeartbeat": "2026-08-25T07:58:50.972Z",
+      "currentTask": "Reviewing the product roadmap",
+      "agentId": "department-cto",
+      "lifecycle": "active",
+      "threadBinding": {
+        "threadId": null,
+        "hostId": null,
+        "responseId": null
+      },
+      "taskHistory": []
+    },
+    {
+      "id": "designer",
+      "name": "Mina",
+      "role": "Frontend Designer",
+      "icon": "✦",
+      "status": "completed",
+      "model": "gpt-5.6-luna",
+      "description": "Turns product intent into clear flows and polished interfaces.",
+      "lastHeartbeat": "2026-08-24T11:39:44.365Z",
+      "currentTask": "Available",
+      "agentId": "department-designer",
+      "lifecycle": "active",
+      "threadBinding": {
+        "threadId": null,
+        "hostId": null,
+        "responseId": null
+      },
+      "taskHistory": []
+    },
+    {
+      "id": "backend",
+      "name": "Ravi",
+      "role": "Backend Engineer",
+      "icon": "◈",
+      "status": "completed",
+      "model": "gpt-5.6-luna",
+      "description": "Owns APIs, services, data models, and integrations.",
+      "lastHeartbeat": "2026-08-24T11:39:44.366Z",
+      "currentTask": "Available",
+      "agentId": "department-backend",
+      "lifecycle": "active",
+      "threadBinding": {
+        "threadId": null,
+        "hostId": null,
+        "responseId": null
+      },
+      "taskHistory": []
+    },
+    {
+      "id": "tester",
+      "name": "Noor",
+      "role": "Test Engineer",
+      "icon": "⌁",
+      "status": "completed",
+      "model": "gpt-5.6-luna",
+      "description": "Builds the test plan and validates acceptance criteria.",
+      "lastHeartbeat": "2026-08-24T11:39:44.367Z",
+      "currentTask": "Available",
+      "agentId": "department-tester",
+      "lifecycle": "active",
+      "threadBinding": {
+        "threadId": null,
+        "hostId": null,
+        "responseId": null
+      },
+      "taskHistory": []
+    },
+    {
+      "id": "qa",
+      "name": "Iris",
+      "role": "Quality Assurance",
+      "icon": "✓",
+      "status": "completed",
+      "model": "gpt-5.6-luna",
+      "description": "Runs release gates and sends failures back through the loop.",
+      "lastHeartbeat": "2026-08-24T11:39:44.368Z",
+      "currentTask": "Available",
+      "agentId": "department-qa",
+      "lifecycle": "active",
+      "threadBinding": {
+        "threadId": null,
+        "hostId": null,
+        "responseId": null
+      },
+      "taskHistory": []
+    },
+    {
+      "id": "deploy",
+      "name": "Leo",
+      "role": "Deployment",
+      "icon": "↗",
+      "status": "completed",
+      "model": "gpt-5.6-luna",
+      "description": "Packages, deploys, and verifies the production handoff.",
+      "lastHeartbeat": "2026-08-24T11:39:44.369Z",
+      "currentTask": "Available",
+      "agentId": "department-deploy",
+      "lifecycle": "active",
+      "threadBinding": {
+        "threadId": null,
+        "hostId": null,
+        "responseId": null
+      },
+      "taskHistory": []
+    },
+    {
+      "id": "police",
+      "name": "Police",
+      "role": "Control and Safety",
+      "icon": "⚑",
+      "status": "completed",
+      "model": "gpt-5.6-luna",
+      "description": "Monitors department states, heartbeat evidence, and per-product dispatch budgets.",
+      "lastHeartbeat": "2026-08-26T00:00:00.000Z",
+      "currentTask": "Monitoring controls",
+      "agentId": "department-police",
+      "lifecycle": "active",
+      "threadBinding": {
+        "threadId": null,
+        "hostId": null,
+        "responseId": null
+      },
+      "taskHistory": []
+    }
+  ],
+  "backlog": [
+    {
+      "id": "BL-001",
+      "title": "Create a project workspace",
+      "description": "As a founder, I can create a workspace and invite the team.",
+      "priority": "P0",
+      "score": 96,
+      "complexity": "medium",
+      "status": "done",
+      "qaPassesBeforeSuccess": 1,
+      "createdAt": "2026-08-23T11:00:00.000Z",
+      "updatedAt": "2026-08-24T11:33:16.742Z"
+    },
+    {
+      "id": "BL-002",
+      "title": "Add role-based access control",
+      "description": "Members can only access the projects and actions allowed by their role.",
+      "priority": "P1",
+      "score": 82,
+      "complexity": "high",
+      "status": "done",
+      "qaPassesBeforeSuccess": 1,
+      "createdAt": "2026-08-23T11:10:00.000Z",
+      "updatedAt": "2026-08-24T11:36:36.872Z"
+    },
+    {
+      "id": "BL-003",
+      "title": "Polish the onboarding flow",
+      "description": "New members understand what to do within their first five minutes.",
+      "priority": "P1",
+      "score": 74,
+      "complexity": "medium",
+      "status": "done",
+      "qaPassesBeforeSuccess": 0,
+      "createdAt": "2026-08-23T11:20:00.000Z",
+      "updatedAt": "2026-08-24T11:39:44.364Z"
+    },
+    {
+      "id": "BL-004",
+      "title": "Add audit trail exports",
+      "description": "Admins can download an immutable activity log for compliance reviews.",
+      "priority": "P2",
+      "score": 61,
+      "complexity": "high",
+      "status": "backlog",
+      "qaPassesBeforeSuccess": 0,
+      "createdAt": "2026-08-23T11:30:00.000Z",
+      "updatedAt": "2026-08-23T11:30:00.000Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-8433d000",
+      "backlogId": "BL-003",
+      "title": "Polish the onboarding flow",
+      "status": "completed",
+      "tabState": "open",
+      "codexThreadId": "codex-967acaa5-c41a-419f-8b53-a0b6d5999d4b",
+      "tabs": [
+        {
+          "id": "tab-bc17d12a",
+          "agentId": "cto",
+          "threadId": "codex-a5c018dc-28c7-4d7f-917c-a49eccf5310f",
+          "status": "open",
+          "openedAt": "2026-08-24T11:39:40.369Z",
+          "task": "Break down BL-003, define acceptance criteria, and coordinate delivery."
+        },
+        {
+          "id": "tab-61c88e00",
+          "agentId": "designer",
+          "threadId": "codex-db68775d-a88a-4317-a53e-c29de42d3f39",
+          "status": "open",
+          "openedAt": "2026-08-24T11:39:41.032Z",
+          "task": "Design the user flow and interface contract for Polish the onboarding flow."
+        },
+        {
+          "id": "tab-81708716",
+          "agentId": "backend",
+          "threadId": "codex-b4657cac-7c7c-4a33-a388-2fcc2acdd0f5",
+          "status": "open",
+          "openedAt": "2026-08-24T11:39:41.703Z",
+          "task": "Implement the API and data contract for Polish the onboarding flow."
+        },
+        {
+          "id": "tab-ec924cd8",
+          "agentId": "tester",
+          "threadId": "codex-e0684ee7-586c-462d-93ae-7c7291acfed3",
+          "status": "open",
+          "openedAt": "2026-08-24T11:39:42.366Z",
+          "task": "Create and run automated tests against the acceptance criteria."
+        },
+        {
+          "id": "tab-880dfb1a",
+          "agentId": "qa",
+          "threadId": "codex-34fbe725-e59f-4b97-8507-3c564e420d40",
+          "status": "open",
+          "openedAt": "2026-08-24T11:39:43.026Z",
+          "task": "Run release gate 1/2 and inspect the integrated result."
+        },
+        {
+          "id": "tab-17af73cf",
+          "agentId": "deploy",
+          "threadId": "codex-c1562e65-2bb2-4a4c-9ef2-bc41aa211a96",
+          "status": "open",
+          "openedAt": "2026-08-24T11:39:43.697Z",
+          "task": "Deploy BL-003 and perform a production smoke check."
+        }
+      ],
+      "startedAt": "2026-08-24T11:39:40.368Z",
+      "qaAttempts": 1,
+      "messages": [
+        {
+          "at": "2026-08-24T11:39:40.370Z",
+          "from": "cto",
+          "agentId": "cto",
+          "threadId": "codex-a5c018dc-28c7-4d7f-917c-a49eccf5310f",
+          "kind": "dispatch",
+          "text": "Break down BL-003, define acceptance criteria, and coordinate delivery.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:39:41.026Z",
+          "from": "cto",
+          "agentId": "cto",
+          "threadId": "codex-a5c018dc-28c7-4d7f-917c-a49eccf5310f",
+          "kind": "result",
+          "text": "CTO completed: Break down BL-003, define acceptance criteria, and coordinate delivery."
+        },
+        {
+          "at": "2026-08-24T11:39:41.032Z",
+          "from": "cto",
+          "agentId": "designer",
+          "threadId": "codex-db68775d-a88a-4317-a53e-c29de42d3f39",
+          "kind": "dispatch",
+          "text": "Design the user flow and interface contract for Polish the onboarding flow.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:39:41.696Z",
+          "from": "designer",
+          "agentId": "designer",
+          "threadId": "codex-db68775d-a88a-4317-a53e-c29de42d3f39",
+          "kind": "result",
+          "text": "Mina completed: Design the user flow and interface contract for Polish the onboarding flow."
+        },
+        {
+          "at": "2026-08-24T11:39:41.703Z",
+          "from": "cto",
+          "agentId": "backend",
+          "threadId": "codex-b4657cac-7c7c-4a33-a388-2fcc2acdd0f5",
+          "kind": "dispatch",
+          "text": "Implement the API and data contract for Polish the onboarding flow.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:39:42.359Z",
+          "from": "backend",
+          "agentId": "backend",
+          "threadId": "codex-b4657cac-7c7c-4a33-a388-2fcc2acdd0f5",
+          "kind": "result",
+          "text": "Ravi completed: Implement the API and data contract for Polish the onboarding flow."
+        },
+        {
+          "at": "2026-08-24T11:39:42.366Z",
+          "from": "cto",
+          "agentId": "tester",
+          "threadId": "codex-e0684ee7-586c-462d-93ae-7c7291acfed3",
+          "kind": "dispatch",
+          "text": "Create and run automated tests against the acceptance criteria.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:39:43.023Z",
+          "from": "tester",
+          "agentId": "tester",
+          "threadId": "codex-e0684ee7-586c-462d-93ae-7c7291acfed3",
+          "kind": "result",
+          "text": "Noor completed: Create and run automated tests against the acceptance criteria."
+        },
+        {
+          "at": "2026-08-24T11:39:43.026Z",
+          "from": "cto",
+          "agentId": "qa",
+          "threadId": "codex-34fbe725-e59f-4b97-8507-3c564e420d40",
+          "kind": "dispatch",
+          "text": "Run release gate 1/2 and inspect the integrated result.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:39:43.691Z",
+          "from": "qa",
+          "agentId": "qa",
+          "threadId": "codex-34fbe725-e59f-4b97-8507-3c564e420d40",
+          "kind": "result",
+          "text": "Iris completed: Run release gate 1/2 and inspect the integrated result."
+        },
+        {
+          "at": "2026-08-24T11:39:43.697Z",
+          "from": "cto",
+          "agentId": "deploy",
+          "threadId": "codex-c1562e65-2bb2-4a4c-9ef2-bc41aa211a96",
+          "kind": "dispatch",
+          "text": "Deploy BL-003 and perform a production smoke check.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:39:44.360Z",
+          "from": "deploy",
+          "agentId": "deploy",
+          "threadId": "codex-c1562e65-2bb2-4a4c-9ef2-bc41aa211a96",
+          "kind": "result",
+          "text": "Leo completed: Deploy BL-003 and perform a production smoke check."
+        }
+      ],
+      "complexity": "medium",
+      "completedAt": "2026-08-24T11:39:44.364Z",
+      "tasks": [],
+      "usage": {
+        "measuredTokens": 0,
+        "estimatedTokens": 0,
+        "reservedTokens": 0
+      }
+    },
+    {
+      "id": "session-6f40dfd5",
+      "backlogId": "BL-002",
+      "title": "Add role-based access control",
+      "status": "completed",
+      "tabState": "open",
+      "codexThreadId": "codex-1c806c39-fc95-4491-9677-93988a1a4372",
+      "tabs": [
+        {
+          "id": "tab-27e758ff",
+          "agentId": "cto",
+          "threadId": "codex-4805e861-0c04-452e-b980-8f93ed8447dc",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:31.529Z",
+          "task": "Break down BL-002, define acceptance criteria, and coordinate delivery."
+        },
+        {
+          "id": "tab-b9fc05e2",
+          "agentId": "designer",
+          "threadId": "codex-38487569-096f-43cc-92b9-e2031f61eeec",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:32.198Z",
+          "task": "Design the user flow and interface contract for Add role-based access control."
+        },
+        {
+          "id": "tab-103a358b",
+          "agentId": "backend",
+          "threadId": "codex-978498b1-079b-4ae4-a3b6-6e2732275633",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:32.858Z",
+          "task": "Implement the API and data contract for Add role-based access control."
+        },
+        {
+          "id": "tab-1f5110ec",
+          "agentId": "tester",
+          "threadId": "codex-802d3676-c1b9-47cd-b81c-f0140e5dfba0",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:33.528Z",
+          "task": "Create and run automated tests against the acceptance criteria."
+        },
+        {
+          "id": "tab-cf47770d",
+          "agentId": "qa",
+          "threadId": "codex-74c8ddd4-b004-49c1-9e52-d73f50818c31",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:34.189Z",
+          "task": "Run release gate 1/2 and inspect the integrated result."
+        },
+        {
+          "id": "tab-5ee3ebea",
+          "agentId": "backend",
+          "threadId": "codex-b490874f-af15-4dce-afc4-c621b61cc8d4",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:34.857Z",
+          "task": "Fix the QA findings from attempt 1 and return a verified patch."
+        },
+        {
+          "id": "tab-0dc6709d",
+          "agentId": "qa",
+          "threadId": "codex-735576f9-486a-4f2f-a7e9-c317482e1071",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:35.522Z",
+          "task": "Run release gate 2/2 and inspect the integrated result."
+        },
+        {
+          "id": "tab-a161dac7",
+          "agentId": "deploy",
+          "threadId": "codex-98aa114d-1f73-436f-999e-dbb3662d4971",
+          "status": "open",
+          "openedAt": "2026-08-24T11:36:36.197Z",
+          "task": "Deploy BL-002 and perform a production smoke check."
+        }
+      ],
+      "startedAt": "2026-08-24T11:36:31.528Z",
+      "qaAttempts": 2,
+      "messages": [
+        {
+          "at": "2026-08-24T11:36:31.529Z",
+          "from": "cto",
+          "agentId": "cto",
+          "threadId": "codex-4805e861-0c04-452e-b980-8f93ed8447dc",
+          "kind": "dispatch",
+          "text": "Break down BL-002, define acceptance criteria, and coordinate delivery.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:32.193Z",
+          "from": "cto",
+          "agentId": "cto",
+          "threadId": "codex-4805e861-0c04-452e-b980-8f93ed8447dc",
+          "kind": "result",
+          "text": "CTO completed: Break down BL-002, define acceptance criteria, and coordinate delivery."
+        },
+        {
+          "at": "2026-08-24T11:36:32.198Z",
+          "from": "cto",
+          "agentId": "designer",
+          "threadId": "codex-38487569-096f-43cc-92b9-e2031f61eeec",
+          "kind": "dispatch",
+          "text": "Design the user flow and interface contract for Add role-based access control.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:32.855Z",
+          "from": "designer",
+          "agentId": "designer",
+          "threadId": "codex-38487569-096f-43cc-92b9-e2031f61eeec",
+          "kind": "result",
+          "text": "Mina completed: Design the user flow and interface contract for Add role-based access control."
+        },
+        {
+          "at": "2026-08-24T11:36:32.858Z",
+          "from": "cto",
+          "agentId": "backend",
+          "threadId": "codex-978498b1-079b-4ae4-a3b6-6e2732275633",
+          "kind": "dispatch",
+          "text": "Implement the API and data contract for Add role-based access control.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:33.522Z",
+          "from": "backend",
+          "agentId": "backend",
+          "threadId": "codex-978498b1-079b-4ae4-a3b6-6e2732275633",
+          "kind": "result",
+          "text": "Ravi completed: Implement the API and data contract for Add role-based access control."
+        },
+        {
+          "at": "2026-08-24T11:36:33.528Z",
+          "from": "cto",
+          "agentId": "tester",
+          "threadId": "codex-802d3676-c1b9-47cd-b81c-f0140e5dfba0",
+          "kind": "dispatch",
+          "text": "Create and run automated tests against the acceptance criteria.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:34.186Z",
+          "from": "tester",
+          "agentId": "tester",
+          "threadId": "codex-802d3676-c1b9-47cd-b81c-f0140e5dfba0",
+          "kind": "result",
+          "text": "Noor completed: Create and run automated tests against the acceptance criteria."
+        },
+        {
+          "at": "2026-08-24T11:36:34.189Z",
+          "from": "cto",
+          "agentId": "qa",
+          "threadId": "codex-74c8ddd4-b004-49c1-9e52-d73f50818c31",
+          "kind": "dispatch",
+          "text": "Run release gate 1/2 and inspect the integrated result.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:34.852Z",
+          "from": "qa",
+          "agentId": "qa",
+          "threadId": "codex-74c8ddd4-b004-49c1-9e52-d73f50818c31",
+          "kind": "result",
+          "text": "Iris completed: Run release gate 1/2 and inspect the integrated result."
+        },
+        {
+          "at": "2026-08-24T11:36:34.857Z",
+          "from": "cto",
+          "agentId": "backend",
+          "threadId": "codex-b490874f-af15-4dce-afc4-c621b61cc8d4",
+          "kind": "dispatch",
+          "text": "Fix the QA findings from attempt 1 and return a verified patch.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:35.517Z",
+          "from": "backend",
+          "agentId": "backend",
+          "threadId": "codex-b490874f-af15-4dce-afc4-c621b61cc8d4",
+          "kind": "result",
+          "text": "Ravi completed: Fix the QA findings from attempt 1 and return a verified patch."
+        },
+        {
+          "at": "2026-08-24T11:36:35.522Z",
+          "from": "cto",
+          "agentId": "qa",
+          "threadId": "codex-735576f9-486a-4f2f-a7e9-c317482e1071",
+          "kind": "dispatch",
+          "text": "Run release gate 2/2 and inspect the integrated result.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:36.183Z",
+          "from": "qa",
+          "agentId": "qa",
+          "threadId": "codex-735576f9-486a-4f2f-a7e9-c317482e1071",
+          "kind": "result",
+          "text": "Iris completed: Run release gate 2/2 and inspect the integrated result."
+        },
+        {
+          "at": "2026-08-24T11:36:36.197Z",
+          "from": "cto",
+          "agentId": "deploy",
+          "threadId": "codex-98aa114d-1f73-436f-999e-dbb3662d4971",
+          "kind": "dispatch",
+          "text": "Deploy BL-002 and perform a production smoke check.",
+          "model": "gpt-5.5"
+        },
+        {
+          "at": "2026-08-24T11:36:36.865Z",
+          "from": "deploy",
+          "agentId": "deploy",
+          "threadId": "codex-98aa114d-1f73-436f-999e-dbb3662d4971",
+          "kind": "result",
+          "text": "Leo completed: Deploy BL-002 and perform a production smoke check."
+        }
+      ],
+      "complexity": "high",
+      "completedAt": "2026-08-24T11:36:36.872Z",
+      "tasks": [],
+      "usage": {
+        "measuredTokens": 0,
+        "estimatedTokens": 0,
+        "reservedTokens": 0
+      }
+    },
+    {
+      "id": "session-d3aac372",
+      "backlogId": "BL-001",
+      "title": "Create a project workspace",
+      "status": "completed",
+      "tabState": "open",
+      "codexThreadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551",
+      "startedAt": "2026-08-24T11:33:11.392Z",
+      "qaAttempts": 2,
+      "messages": [
+        {
+          "at": "2026-08-24T11:33:11.395Z",
+          "agentId": "cto",
+          "kind": "dispatch",
+          "text": "Break down BL-001, define acceptance criteria, and coordinate delivery.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:12.059Z",
+          "agentId": "cto",
+          "kind": "result",
+          "text": "CTO completed: Break down BL-001, define acceptance criteria, and coordinate delivery."
+        },
+        {
+          "at": "2026-08-24T11:33:12.064Z",
+          "agentId": "designer",
+          "kind": "dispatch",
+          "text": "Design the user flow and interface contract for Create a project workspace.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:12.727Z",
+          "agentId": "designer",
+          "kind": "result",
+          "text": "Mina completed: Design the user flow and interface contract for Create a project workspace."
+        },
+        {
+          "at": "2026-08-24T11:33:12.732Z",
+          "agentId": "backend",
+          "kind": "dispatch",
+          "text": "Implement the API and data contract for Create a project workspace.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:13.397Z",
+          "agentId": "backend",
+          "kind": "result",
+          "text": "Ravi completed: Implement the API and data contract for Create a project workspace."
+        },
+        {
+          "at": "2026-08-24T11:33:13.403Z",
+          "agentId": "tester",
+          "kind": "dispatch",
+          "text": "Create and run automated tests against the acceptance criteria.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:14.067Z",
+          "agentId": "tester",
+          "kind": "result",
+          "text": "Noor completed: Create and run automated tests against the acceptance criteria."
+        },
+        {
+          "at": "2026-08-24T11:33:14.074Z",
+          "agentId": "qa",
+          "kind": "dispatch",
+          "text": "Run release gate 1/2 and inspect the integrated result.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:14.735Z",
+          "agentId": "qa",
+          "kind": "result",
+          "text": "Iris completed: Run release gate 1/2 and inspect the integrated result."
+        },
+        {
+          "at": "2026-08-24T11:33:14.741Z",
+          "agentId": "backend",
+          "kind": "dispatch",
+          "text": "Fix the QA findings from attempt 1 and return a verified patch.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:15.403Z",
+          "agentId": "backend",
+          "kind": "result",
+          "text": "Ravi completed: Fix the QA findings from attempt 1 and return a verified patch."
+        },
+        {
+          "at": "2026-08-24T11:33:15.409Z",
+          "agentId": "qa",
+          "kind": "dispatch",
+          "text": "Run release gate 2/2 and inspect the integrated result.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:16.068Z",
+          "agentId": "qa",
+          "kind": "result",
+          "text": "Iris completed: Run release gate 2/2 and inspect the integrated result."
+        },
+        {
+          "at": "2026-08-24T11:33:16.075Z",
+          "agentId": "deploy",
+          "kind": "dispatch",
+          "text": "Deploy BL-001 and perform a production smoke check.",
+          "model": "gpt-5.4"
+        },
+        {
+          "at": "2026-08-24T11:33:16.738Z",
+          "agentId": "deploy",
+          "kind": "result",
+          "text": "Leo completed: Deploy BL-001 and perform a production smoke check."
+        }
+      ],
+      "complexity": "medium",
+      "completedAt": "2026-08-24T11:33:16.742Z",
+      "tasks": [],
+      "usage": {
+        "measuredTokens": 0,
+        "estimatedTokens": 0,
+        "reservedTokens": 0
+      }
+    }
+  ],
+  "activity": [
+    {
+      "id": "evt-e1150d3d",
+      "at": "2026-08-26T05:27:51.342Z",
+      "kind": "config",
+      "message": "Office policy updated by the founder.",
+      "details": {}
+    },
+    {
+      "id": "evt-34a558b3",
+      "at": "2026-08-24T11:39:44.364Z",
+      "kind": "complete",
+      "message": "CTO reports: BL-003 is complete and deployed.",
+      "details": {
+        "backlogId": "BL-003",
+        "sessionId": "session-8433d000"
+      }
+    },
+    {
+      "id": "evt-1ee742ad",
+      "at": "2026-08-24T11:39:44.363Z",
+      "kind": "progress",
+      "message": "Leo finished their handoff.",
+      "details": {
+        "agentId": "deploy",
+        "threadId": "codex-c1562e65-2bb2-4a4c-9ef2-bc41aa211a96"
+      }
+    },
+    {
+      "id": "evt-03fefdc6",
+      "at": "2026-08-24T11:39:43.698Z",
+      "kind": "dispatch",
+      "message": "Leo opened a dedicated Codex work tab for Polish the onboarding flow.",
+      "details": {
+        "agentId": "deploy",
+        "threadId": "codex-c1562e65-2bb2-4a4c-9ef2-bc41aa211a96",
+        "parentSessionId": "session-8433d000"
+      }
+    },
+    {
+      "id": "evt-f5813bc4",
+      "at": "2026-08-24T11:39:43.695Z",
+      "kind": "qa",
+      "message": "BL-003 passed QA on attempt 1/2.",
+      "details": {
+        "backlogId": "BL-003",
+        "attempt": 1
+      }
+    },
+    {
+      "id": "evt-609932cd",
+      "at": "2026-08-24T11:39:43.694Z",
+      "kind": "progress",
+      "message": "Iris finished their handoff.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-34fbe725-e59f-4b97-8507-3c564e420d40"
+      }
+    },
+    {
+      "id": "evt-3d3ef22c",
+      "at": "2026-08-24T11:39:43.027Z",
+      "kind": "dispatch",
+      "message": "Iris opened a dedicated Codex work tab for Polish the onboarding flow.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-34fbe725-e59f-4b97-8507-3c564e420d40",
+        "parentSessionId": "session-8433d000"
+      }
+    },
+    {
+      "id": "evt-9c17472e",
+      "at": "2026-08-24T11:39:43.024Z",
+      "kind": "progress",
+      "message": "Noor finished their handoff.",
+      "details": {
+        "agentId": "tester",
+        "threadId": "codex-e0684ee7-586c-462d-93ae-7c7291acfed3"
+      }
+    },
+    {
+      "id": "evt-0e66ab5e",
+      "at": "2026-08-24T11:39:42.369Z",
+      "kind": "dispatch",
+      "message": "Noor opened a dedicated Codex work tab for Polish the onboarding flow.",
+      "details": {
+        "agentId": "tester",
+        "threadId": "codex-e0684ee7-586c-462d-93ae-7c7291acfed3",
+        "parentSessionId": "session-8433d000"
+      }
+    },
+    {
+      "id": "evt-7070cf04",
+      "at": "2026-08-24T11:39:42.362Z",
+      "kind": "progress",
+      "message": "Ravi finished their handoff.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-b4657cac-7c7c-4a33-a388-2fcc2acdd0f5"
+      }
+    },
+    {
+      "id": "evt-887f9d60",
+      "at": "2026-08-24T11:39:41.704Z",
+      "kind": "dispatch",
+      "message": "Ravi opened a dedicated Codex work tab for Polish the onboarding flow.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-b4657cac-7c7c-4a33-a388-2fcc2acdd0f5",
+        "parentSessionId": "session-8433d000"
+      }
+    },
+    {
+      "id": "evt-c49982ef",
+      "at": "2026-08-24T11:39:41.700Z",
+      "kind": "progress",
+      "message": "Mina finished their handoff.",
+      "details": {
+        "agentId": "designer",
+        "threadId": "codex-db68775d-a88a-4317-a53e-c29de42d3f39"
+      }
+    },
+    {
+      "id": "evt-b21f4fab",
+      "at": "2026-08-24T11:39:41.033Z",
+      "kind": "dispatch",
+      "message": "Mina opened a dedicated Codex work tab for Polish the onboarding flow.",
+      "details": {
+        "agentId": "designer",
+        "threadId": "codex-db68775d-a88a-4317-a53e-c29de42d3f39",
+        "parentSessionId": "session-8433d000"
+      }
+    },
+    {
+      "id": "evt-c4d00b97",
+      "at": "2026-08-24T11:39:41.028Z",
+      "kind": "progress",
+      "message": "CTO finished their handoff.",
+      "details": {
+        "agentId": "cto",
+        "threadId": "codex-a5c018dc-28c7-4d7f-917c-a49eccf5310f"
+      }
+    },
+    {
+      "id": "evt-a329de07",
+      "at": "2026-08-24T11:39:40.370Z",
+      "kind": "dispatch",
+      "message": "CTO opened a dedicated Codex work tab for Polish the onboarding flow.",
+      "details": {
+        "agentId": "cto",
+        "threadId": "codex-a5c018dc-28c7-4d7f-917c-a49eccf5310f",
+        "parentSessionId": "session-8433d000"
+      }
+    },
+    {
+      "id": "evt-0cd12fe7",
+      "at": "2026-08-24T11:39:40.368Z",
+      "kind": "cto",
+      "message": "CTO prioritized BL-003: Polish the onboarding flow (medium complexity).",
+      "details": {
+        "backlogId": "BL-003",
+        "model": "gpt-5.4"
+      }
+    },
+    {
+      "id": "evt-1a920dab",
+      "at": "2026-08-24T11:36:36.872Z",
+      "kind": "complete",
+      "message": "CTO reports: BL-002 is complete and deployed.",
+      "details": {
+        "backlogId": "BL-002",
+        "sessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-88240998",
+      "at": "2026-08-24T11:36:36.870Z",
+      "kind": "progress",
+      "message": "Leo finished their handoff.",
+      "details": {
+        "agentId": "deploy",
+        "threadId": "codex-98aa114d-1f73-436f-999e-dbb3662d4971"
+      }
+    },
+    {
+      "id": "evt-8cef7966",
+      "at": "2026-08-24T11:36:36.202Z",
+      "kind": "dispatch",
+      "message": "Leo opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "deploy",
+        "threadId": "codex-98aa114d-1f73-436f-999e-dbb3662d4971",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-d3007cae",
+      "at": "2026-08-24T11:36:36.188Z",
+      "kind": "qa",
+      "message": "BL-002 passed QA on attempt 2/2.",
+      "details": {
+        "backlogId": "BL-002",
+        "attempt": 2
+      }
+    },
+    {
+      "id": "evt-d3f41061",
+      "at": "2026-08-24T11:36:36.186Z",
+      "kind": "progress",
+      "message": "Iris finished their handoff.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-735576f9-486a-4f2f-a7e9-c317482e1071"
+      }
+    },
+    {
+      "id": "evt-86b80cb6",
+      "at": "2026-08-24T11:36:35.523Z",
+      "kind": "dispatch",
+      "message": "Iris opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-735576f9-486a-4f2f-a7e9-c317482e1071",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-2ac41150",
+      "at": "2026-08-24T11:36:35.521Z",
+      "kind": "progress",
+      "message": "Ravi finished their handoff.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-b490874f-af15-4dce-afc4-c621b61cc8d4"
+      }
+    },
+    {
+      "id": "evt-62fe5c4f",
+      "at": "2026-08-24T11:36:34.857Z",
+      "kind": "dispatch",
+      "message": "Ravi opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-b490874f-af15-4dce-afc4-c621b61cc8d4",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-2eaa5efa",
+      "at": "2026-08-24T11:36:34.855Z",
+      "kind": "qa_failure",
+      "message": "BL-002 failed QA on attempt 1; CTO is sending the fix loop back to engineering.",
+      "details": {
+        "backlogId": "BL-002",
+        "attempt": 1
+      }
+    },
+    {
+      "id": "evt-aebaadfe",
+      "at": "2026-08-24T11:36:34.855Z",
+      "kind": "progress",
+      "message": "Iris finished their handoff.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-74c8ddd4-b004-49c1-9e52-d73f50818c31"
+      }
+    },
+    {
+      "id": "evt-0ac089a5",
+      "at": "2026-08-24T11:36:34.189Z",
+      "kind": "dispatch",
+      "message": "Iris opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-74c8ddd4-b004-49c1-9e52-d73f50818c31",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-0e0b836c",
+      "at": "2026-08-24T11:36:34.187Z",
+      "kind": "progress",
+      "message": "Noor finished their handoff.",
+      "details": {
+        "agentId": "tester",
+        "threadId": "codex-802d3676-c1b9-47cd-b81c-f0140e5dfba0"
+      }
+    },
+    {
+      "id": "evt-9eaf7376",
+      "at": "2026-08-24T11:36:33.529Z",
+      "kind": "dispatch",
+      "message": "Noor opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "tester",
+        "threadId": "codex-802d3676-c1b9-47cd-b81c-f0140e5dfba0",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-0d78982c",
+      "at": "2026-08-24T11:36:33.526Z",
+      "kind": "progress",
+      "message": "Ravi finished their handoff.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-978498b1-079b-4ae4-a3b6-6e2732275633"
+      }
+    },
+    {
+      "id": "evt-56abfce3",
+      "at": "2026-08-24T11:36:32.859Z",
+      "kind": "dispatch",
+      "message": "Ravi opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-978498b1-079b-4ae4-a3b6-6e2732275633",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-43ad882c",
+      "at": "2026-08-24T11:36:32.857Z",
+      "kind": "progress",
+      "message": "Mina finished their handoff.",
+      "details": {
+        "agentId": "designer",
+        "threadId": "codex-38487569-096f-43cc-92b9-e2031f61eeec"
+      }
+    },
+    {
+      "id": "evt-11e6e4f7",
+      "at": "2026-08-24T11:36:32.199Z",
+      "kind": "dispatch",
+      "message": "Mina opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "designer",
+        "threadId": "codex-38487569-096f-43cc-92b9-e2031f61eeec",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-f497ab93",
+      "at": "2026-08-24T11:36:32.195Z",
+      "kind": "progress",
+      "message": "CTO finished their handoff.",
+      "details": {
+        "agentId": "cto",
+        "threadId": "codex-4805e861-0c04-452e-b980-8f93ed8447dc"
+      }
+    },
+    {
+      "id": "evt-99ca32c8",
+      "at": "2026-08-24T11:36:31.530Z",
+      "kind": "dispatch",
+      "message": "CTO opened a dedicated Codex work tab for Add role-based access control.",
+      "details": {
+        "agentId": "cto",
+        "threadId": "codex-4805e861-0c04-452e-b980-8f93ed8447dc",
+        "parentSessionId": "session-6f40dfd5"
+      }
+    },
+    {
+      "id": "evt-427e1858",
+      "at": "2026-08-24T11:36:31.528Z",
+      "kind": "cto",
+      "message": "CTO prioritized BL-002: Add role-based access control (high complexity).",
+      "details": {
+        "backlogId": "BL-002",
+        "model": "gpt-5.5"
+      }
+    },
+    {
+      "id": "evt-679f51d3",
+      "at": "2026-08-24T11:36:31.495Z",
+      "kind": "config",
+      "message": "Office policy updated by the founder.",
+      "details": {}
+    },
+    {
+      "id": "evt-c3c21871",
+      "at": "2026-08-24T11:35:28.917Z",
+      "kind": "police",
+      "message": "Dispatch paused: projected usage is 95% of the session budget.",
+      "details": {
+        "projected": 0.9491666666666667,
+        "tokens": 5300
+      }
+    },
+    {
+      "id": "evt-450fba6d",
+      "at": "2026-08-24T11:33:40.322Z",
+      "kind": "heartbeat",
+      "message": "CTO missed a heartbeat and is marked stuck.",
+      "details": {
+        "agentId": "cto",
+        "age": 23571
+      }
+    },
+    {
+      "id": "evt-1c069d96",
+      "at": "2026-08-24T11:33:16.742Z",
+      "kind": "complete",
+      "message": "CTO reports: BL-001 is complete and deployed.",
+      "details": {
+        "backlogId": "BL-001",
+        "sessionId": "session-d3aac372"
+      }
+    },
+    {
+      "id": "evt-17991222",
+      "at": "2026-08-24T11:33:16.741Z",
+      "kind": "progress",
+      "message": "Leo finished their handoff.",
+      "details": {
+        "agentId": "deploy",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-332a6e0f",
+      "at": "2026-08-24T11:33:16.076Z",
+      "kind": "dispatch",
+      "message": "Leo opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "deploy",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-7db78aad",
+      "at": "2026-08-24T11:33:16.072Z",
+      "kind": "qa",
+      "message": "BL-001 passed QA on attempt 2/2.",
+      "details": {
+        "backlogId": "BL-001",
+        "attempt": 2
+      }
+    },
+    {
+      "id": "evt-7d47b4e1",
+      "at": "2026-08-24T11:33:16.071Z",
+      "kind": "progress",
+      "message": "Iris finished their handoff.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-a6195410",
+      "at": "2026-08-24T11:33:15.410Z",
+      "kind": "dispatch",
+      "message": "Iris opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-49b06f98",
+      "at": "2026-08-24T11:33:15.406Z",
+      "kind": "progress",
+      "message": "Ravi finished their handoff.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-40ad5000",
+      "at": "2026-08-24T11:33:14.743Z",
+      "kind": "dispatch",
+      "message": "Ravi opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-2e7b2b68",
+      "at": "2026-08-24T11:33:14.739Z",
+      "kind": "qa_failure",
+      "message": "BL-001 failed QA on attempt 1; CTO is sending the fix loop back to engineering.",
+      "details": {
+        "backlogId": "BL-001",
+        "attempt": 1
+      }
+    },
+    {
+      "id": "evt-8aaa6ef8",
+      "at": "2026-08-24T11:33:14.737Z",
+      "kind": "progress",
+      "message": "Iris finished their handoff.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-296eaca2",
+      "at": "2026-08-24T11:33:14.076Z",
+      "kind": "dispatch",
+      "message": "Iris opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "qa",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-6a78eeda",
+      "at": "2026-08-24T11:33:14.071Z",
+      "kind": "progress",
+      "message": "Noor finished their handoff.",
+      "details": {
+        "agentId": "tester",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-a55155b3",
+      "at": "2026-08-24T11:33:13.404Z",
+      "kind": "dispatch",
+      "message": "Noor opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "tester",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-49fde859",
+      "at": "2026-08-24T11:33:13.400Z",
+      "kind": "progress",
+      "message": "Ravi finished their handoff.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-e8807020",
+      "at": "2026-08-24T11:33:12.733Z",
+      "kind": "dispatch",
+      "message": "Ravi opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "backend",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-f5350137",
+      "at": "2026-08-24T11:33:12.730Z",
+      "kind": "progress",
+      "message": "Mina finished their handoff.",
+      "details": {
+        "agentId": "designer",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-9453bc67",
+      "at": "2026-08-24T11:33:12.065Z",
+      "kind": "dispatch",
+      "message": "Mina opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "designer",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-e4f59930",
+      "at": "2026-08-24T11:33:12.061Z",
+      "kind": "progress",
+      "message": "CTO finished their handoff.",
+      "details": {
+        "agentId": "cto",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-cfa18d77",
+      "at": "2026-08-24T11:33:11.396Z",
+      "kind": "dispatch",
+      "message": "CTO opened a Codex work tab for Create a project workspace.",
+      "details": {
+        "agentId": "cto",
+        "threadId": "codex-2b1f4a54-0582-46d3-b308-30d926871551"
+      }
+    },
+    {
+      "id": "evt-c970c5d6",
+      "at": "2026-08-24T11:33:11.393Z",
+      "kind": "cto",
+      "message": "CTO prioritized BL-001: Create a project workspace (medium complexity).",
+      "details": {
+        "backlogId": "BL-001",
+        "model": "gpt-5.4"
+      }
+    },
+    {
+      "id": "evt-be433a23",
+      "at": "2026-08-24T11:32:55.229Z",
+      "kind": "heartbeat",
+      "message": "CTO missed a heartbeat and is marked stuck.",
+      "details": {
+        "agentId": "cto",
+        "age": 41575224
+      }
+    },
+    {
+      "id": "evt-001",
+      "at": "2026-08-24T06:40:00.000Z",
+      "kind": "system",
+      "message": "Office online. CTO is watching the ready queue."
+    },
+    {
+      "id": "evt-002",
+      "at": "2026-08-24T06:42:00.000Z",
+      "kind": "heartbeat",
+      "message": "All agents checked in within the expected window."
+    }
+  ],
+  "updatedAt": "2026-08-26T08:33:48.814Z",
+  "officeStatus": "running"
+}

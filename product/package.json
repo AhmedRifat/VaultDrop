@@ -1,0 +1,9 @@
+{
+  "name": "virtual-comp-product",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "test": "vitest run src", "test:upload": "vitest run src/uploadPipeline.test.js", "test:backend": "node --test backend/storage.test.mjs" },
+  "dependencies": { "@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest" },
+  "devDependencies": { "vitest": "latest", "jsdom": "latest" }
+}

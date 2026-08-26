@@ -1,0 +1,3 @@
+# Static Cloudflare Pages metadata only. The blocked Node API is not configured here.
+name = "vaultdrop-pages"
+pages_build_output_dir = "product/dist"

@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "Virtual_Comp_Codex",
+  "project_id": "d90c2512-b1c6-48ae-9744-ba61ae94474b"
+}

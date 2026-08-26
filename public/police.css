@@ -1,0 +1,47 @@
+.agent-status.queued,
+.agent-status.running {
+  background: #fff1df;
+  color: #ba823f;
+}
+
+.agent-status.paused,
+.agent-status.failed,
+.agent-status.stuck {
+  background: #fae6e2;
+  color: var(--red);
+}
+
+.beads-owner,
+.session-usage {
+  margin-top: 7px;
+  color: #7f8b86;
+  font: 9px "DM Mono";
+  text-transform: uppercase;
+}
+
+.task-updates {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.task-update {
+  display: grid;
+  grid-template-columns: 70px 70px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid #edf0ed;
+  padding-top: 6px;
+  color: #7f8b86;
+  font: 9px "DM Mono";
+}
+
+.task-state {
+  text-transform: uppercase;
+}
+
+.task-state.paused,
+.task-state.failed,
+.task-state.stuck {
+  color: var(--red);
+}

@@ -1,0 +1,13 @@
+{
+  "name": "virtual-office-codex",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix product ci --no-audit --no-fund && npm --prefix product run build",
+    "test:product": "npm --prefix product test",
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test --test-isolation=none"
+  }
+}
