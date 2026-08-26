@@ -13,6 +13,12 @@ export class SupabaseStorage {
   path(objectKey, partNumber) { return `${objectKey}/part-${partNumber}`; }
   endpoint(key) { return `${this.url}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`; }
   async createUpload({ objectKey }) { return { uploadId: objectKey }; }
+  async probe() {
+    let response;
+    try { response = await this.fetch(`${this.url}/storage/v1/bucket/${encodeURIComponent(this.bucket)}`, { method: "GET", headers: this.headers() }); } catch { const error = new Error("SUPABASE_HEALTH_PROBE_FAILED"); error.errorClass = "provider"; throw error; }
+    if (!response.ok) { const error = new Error("SUPABASE_HEALTH_PROBE_FAILED"); error.providerStatus = response.status; error.errorClass = "provider"; throw error; }
+    return { providerStatus: response.status };
+  }
   async uploadPart({ uploadId, partNumber, ciphertext }) {
     let response;
     try { response = await this.fetch(this.endpoint(this.path(uploadId, partNumber)), { method: "POST", headers: this.headers({ "content-type": "application/octet-stream", "x-upsert": "false" }), body: ciphertext }); } catch { throw new Error("SUPABASE_UPLOAD_FAILED"); }

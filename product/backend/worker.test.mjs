@@ -15,6 +15,18 @@ test("worker handler fails closed without providers and allows an explicit CORS 
   assert.equal(response.headers.get("access-control-allow-origin"), "https://app.test");
 });
 
+test("deep health probes the configured object provider and redacts failures", async () => {
+  let probes = 0;
+  const handler = createWorkerHandler({ metadata: {}, objects: { async probe() { probes += 1; return { providerStatus: 200 }; } } });
+  const shallow = await handler(new Request("https://api.test/healthz"), {});
+  assert.equal(shallow.status, 200); assert.deepEqual((await shallow.json()).status, "ok"); assert.equal(probes, 0);
+  const deep = await handler(new Request("https://api.test/healthz?deep=1"), {});
+  assert.equal(deep.status, 200); assert.deepEqual(await deep.json(), { status: "ok", providerStatus: 200 }); assert.equal(probes, 1);
+  const failed = createWorkerHandler({ metadata: {}, objects: { async probe() { const error = new Error("provider body secret"); error.providerStatus = 404; throw error; } } });
+  const degraded = await failed(new Request("https://api.test/healthz?deep=1"), {});
+  assert.equal(degraded.status, 503); assert.deepEqual(await degraded.json(), { status: "degraded", providerStatus: 404, errorClass: "provider" });
+});
+
 test("worker fetch routes create, part, finalize, and retrieve without a URL key", async () => {
   const metadata = new LocalMetadataStore();
   const blobs = new Map(); const uploads = new Map(); const bucket = { async createMultipartUpload(key) { const parts = new Map(); const uploadId = `u-${key}`; uploads.set(uploadId, { key, parts }); return { uploadId }; }, async resumeMultipartUpload(key, uploadId) { const state = uploads.get(uploadId); if (!state || state.key !== key) return null; return { async uploadPart(number, data) { state.parts.set(number, new Uint8Array(data)); return { etag: `etag-${number}` }; }, async complete(list) { const ordered = list.sort((a, b) => a.partNumber - b.partNumber).map((part) => state.parts.get(part.partNumber)); const total = ordered.reduce((n, p) => n + p.length, 0); const joined = new Uint8Array(total); let offset = 0; for (const part of ordered) { joined.set(part, offset); offset += part.length; } blobs.set(key, joined); uploads.delete(uploadId); } }; }, async head(key) { return blobs.has(key) ? { size: blobs.get(key).length } : null; }, async get(key) { return blobs.has(key) ? { body: blobs.get(key) } : null; }, async delete(key) { blobs.delete(key); } };
