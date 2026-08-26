@@ -8,12 +8,13 @@ export class SupabaseStorage {
   endpoint(key) { return `${this.url}/storage/v1/object/${encodeURIComponent(this.bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`; }
   async createUpload({ objectKey }) { return { uploadId: objectKey }; }
   async uploadPart({ uploadId, partNumber, ciphertext }) {
-    const response = await this.fetch(this.endpoint(this.path(uploadId, partNumber)), { method: "POST", headers: this.headers({ "content-type": "application/octet-stream", "x-upsert": "false" }), body: ciphertext });
+    let response;
+    try { response = await this.fetch(this.endpoint(this.path(uploadId, partNumber)), { method: "POST", headers: this.headers({ "content-type": "application/octet-stream", "x-upsert": "false" }), body: ciphertext }); } catch { throw new Error("SUPABASE_UPLOAD_FAILED"); }
     if (!response.ok) throw new Error("SUPABASE_UPLOAD_FAILED");
     return { etag: response.headers.get("etag") || `part-${partNumber}-${ciphertext.length}`, sizeBytes: ciphertext.length };
   }
   async complete({ parts }) { return { confirmed: true, sizeBytes: parts.reduce((total, part) => total + part.sizeBytes, 0), checksum: null }; }
-  async getPart({ objectKey, partNumber }) { const response = await this.fetch(this.endpoint(this.path(objectKey, partNumber)), { headers: this.headers() }); if (!response.ok) throw new Error("OBJECT_NOT_FOUND"); return response; }
+  async getPart({ objectKey, partNumber }) { let response; try { response = await this.fetch(this.endpoint(this.path(objectKey, partNumber)), { headers: this.headers() }); } catch { throw new Error("SUPABASE_DOWNLOAD_FAILED"); } if (!response.ok) throw new Error("OBJECT_NOT_FOUND"); return response; }
   async delete({ objectKey, parts = [] }) { for (const part of parts) await this.fetch(this.endpoint(this.path(objectKey, part.partNumber)), { method: "DELETE", headers: this.headers() }); return { confirmed: true }; }
   async get() { throw new Error("SUPABASE_REQUIRES_PART_DOWNLOAD"); }
 }

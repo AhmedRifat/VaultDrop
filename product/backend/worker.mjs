@@ -2,7 +2,7 @@ import { UploadService } from "./upload-service.mjs";
 import { NeonMetadataStore } from "./neon-metadata.mjs";
 import { R2BindingStore } from "./r2-binding.mjs";
 
-const known = new Set(["FILE_TOO_LARGE", "FILE_COUNT_EXCEEDED", "EXPIRY_OUT_OF_RANGE", "CUSTOM_EXPIRY_NOT_ALLOWED", "SHARE_EXPIRED", "SIZE_MISMATCH", "QUOTA_EXCEEDED", "UPLOAD_NOT_FOUND", "SUPABASE_UPLOAD_FAILED", "SUPABASE_PROVIDER_NOT_CONFIGURED", "PROVIDER_SCHEMA_MISMATCH"]);
+const known = new Set(["FILE_TOO_LARGE", "FILE_COUNT_EXCEEDED", "EXPIRY_OUT_OF_RANGE", "CUSTOM_EXPIRY_NOT_ALLOWED", "SHARE_EXPIRED", "SIZE_MISMATCH", "QUOTA_EXCEEDED", "UPLOAD_NOT_FOUND", "SUPABASE_UPLOAD_FAILED", "SUPABASE_DOWNLOAD_FAILED", "SUPABASE_PROVIDER_NOT_CONFIGURED", "PROVIDER_SCHEMA_MISMATCH"]);
 export function classifyWorkerError(error, stage = "request") {
   const message = String(error?.message || "");
   if (/column .* does not exist|relation .* does not exist/i.test(message) || message === "PROVIDER_SCHEMA_MISMATCH") return "schema";
