@@ -11,3 +11,5 @@
 @media(max-width:767px){.premium .button{width:100%;min-width:0}}
 .header .quiet{background:var(--white);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .header .quiet:hover{background:var(--white);color:var(--ink);border-color:var(--ink);box-shadow:1px 1px 0 var(--ink)}
+.progress-card .actions .secondary,.share-card .actions .secondary{background:var(--white);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.progress-card .actions .secondary:hover,.share-card .actions .secondary:hover{background:var(--white);color:var(--ink);border-color:var(--ink);box-shadow:1px 1px 0 var(--ink)}
