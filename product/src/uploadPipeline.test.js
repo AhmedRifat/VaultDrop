@@ -36,6 +36,17 @@ describe('encrypted browser upload pipeline', () => {
     expect(failure.message).not.toContain('read-only');
   });
 
+  it('hydrates API part descriptors with nonce and aad from the manifest', async () => {
+    const encrypted = await encryptFile(new File(['metadata merge'], 'merge.txt', { type: 'text/plain' }), { chunkSize: 4 });
+    const apiParts = encrypted.manifest.parts.map(({ index, size }) => ({ index, size, downloadUrl: `/download/${index}` }));
+    const shareTransport = {
+      getShare: async () => ({ name: 'merge.txt', contentType: 'text/plain', manifest: encrypted.manifest, parts: apiParts }),
+      downloadCiphertext: async ({ downloadUrl }) => encrypted.parts[Number(downloadUrl.split('/').pop())].ciphertext
+    };
+    const result = await openEncryptedShare('metadata-merge', `#v1.${bytesToBase64(encrypted.keyBytes)}`, shareTransport);
+    expect(await result.blob.text()).toBe('metadata merge');
+  });
+
   it('sends ciphertext and never raw key or plaintext at the transport boundary', async () => {
     const calls = [];
     const transport = createUploadTransport({

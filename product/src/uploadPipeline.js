@@ -133,7 +133,8 @@ export async function openEncryptedShare(slug, fragment, transport, { signal, on
     if (signal?.aborted) throw new DOMException('Download cancelled', 'AbortError');
     const descriptor = sourceParts[index];
     const ciphertext = descriptor.ciphertext ? (descriptor.ciphertext instanceof Uint8Array ? descriptor.ciphertext : new Uint8Array(descriptor.ciphertext)) : await transport.downloadCiphertext({ ...share, downloadUrl: descriptor.downloadUrl || share.downloadUrl });
-    encryptedParts.push({ ...descriptor, ciphertext });
+    const manifestPart = share.manifest.parts.find(part => part.index === descriptor.index) || share.manifest.parts[index];
+    encryptedParts.push({ ...descriptor, ...(manifestPart || {}), ciphertext });
     onProgress?.(Math.round(((index + 1) / sourceParts.length) * 80));
   }
   let blob;
