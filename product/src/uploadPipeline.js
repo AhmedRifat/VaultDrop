@@ -137,7 +137,7 @@ export async function openEncryptedShare(slug, fragment, transport, { signal, on
     onProgress?.(Math.round(((index + 1) / sourceParts.length) * 80));
   }
   let blob;
-  try { blob = await decryptEncryptedParts(encryptedParts, share.manifest, keyBytes); } catch (error) { error.code = 'TAMPER_OR_WRONG_KEY'; throw error; }
+  try { blob = await decryptEncryptedParts(encryptedParts, share.manifest, keyBytes); } catch (cause) { const error = new Error('Share authentication failed.', { cause }); error.code = 'TAMPER_OR_WRONG_KEY'; throw error; }
   onProgress?.(100);
   return { blob, name: share.name || share.fileName || 'download', type: share.contentType || share.type || 'application/octet-stream', expiresAt: share.expiresAt };
 }

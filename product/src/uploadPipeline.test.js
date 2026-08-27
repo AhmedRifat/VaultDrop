@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { base64ToBytes, bytesToBase64, createApiUploadTransport, createUploadTransport, decodeFragmentKey, decryptEncryptedParts, encryptFile, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline.js';
+import { base64ToBytes, bytesToBase64, createApiUploadTransport, createUploadTransport, decodeFragmentKey, decryptEncryptedParts, encryptFile, openEncryptedShare, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline.js';
 
 describe('encrypted browser upload pipeline', () => {
   it('decodes canonical and legacy raw 32-byte fragments', () => {
@@ -22,6 +22,18 @@ describe('encrypted browser upload pipeline', () => {
     expect(await restored.text()).toBe('private content');
     encrypted.parts[0].ciphertext[0] ^= 1;
     await expect(decryptEncryptedParts(encrypted.parts, encrypted.manifest, encrypted.keyBytes)).rejects.toThrow();
+  });
+
+  it('wraps read-only crypto failures without mutating the platform error', async () => {
+    const encrypted = await encryptFile(new File(['private content'], 'note.txt', { type: 'text/plain' }));
+    encrypted.parts[0].ciphertext[0] ^= 1;
+    const shareTransport = { getShare: async () => ({ name: 'note.txt', contentType: 'text/plain', manifest: encrypted.manifest, parts: encrypted.parts }), downloadCiphertext: vi.fn() };
+    let failure;
+    try { await openEncryptedShare('legacy-share', `#${bytesToBase64(encrypted.keyBytes)}`, shareTransport); } catch (error) { failure = error; }
+    expect(failure).toMatchObject({ code: 'TAMPER_OR_WRONG_KEY' });
+    expect(failure.message).toBe('Share authentication failed.');
+    expect(failure.cause).toBeTruthy();
+    expect(failure.message).not.toContain('read-only');
   });
 
   it('sends ciphertext and never raw key or plaintext at the transport boundary', async () => {
