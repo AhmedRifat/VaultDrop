@@ -6,9 +6,12 @@ describe('encrypted browser upload pipeline', () => {
     const key = Uint8Array.from({ length: 32 }, (_, index) => index);
     const encoded = bytesToBase64(key);
     expect(decodeFragmentKey(`v1.${encoded}`)).toEqual(key);
+    expect(decodeFragmentKey(`#v1.${encoded}`)).toEqual(key);
     expect(decodeFragmentKey(encoded)).toEqual(key);
+    expect(decodeFragmentKey(`#${encoded}`)).toEqual(key);
     expect(() => decodeFragmentKey(`v1.${bytesToBase64(key.slice(0, 31))}`)).toThrow('Invalid share key');
     expect(() => decodeFragmentKey(bytesToBase64(Uint8Array.from({ length: 33 }, (_, index) => index)))).toThrow('Invalid share key');
+    expect(() => decodeFragmentKey(null)).toThrow('Invalid share key');
     expect(base64ToBytes(encoded)).toEqual(key);
   });
 

@@ -63,7 +63,7 @@ export function encodeFragmentKey(keyBytes) {
 }
 
 export function decodeFragmentKey(fragment) {
-  const value = fragment.replace(/^#/, '');
+  const value = typeof fragment === 'string' ? fragment.replace(/^#/, '') : '';
   const encoded = value.startsWith('v1.') ? value.slice(3) : value;
   if (!encoded) throw new Error('Invalid share key');
   let key;
