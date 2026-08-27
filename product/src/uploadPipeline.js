@@ -64,9 +64,10 @@ export function encodeFragmentKey(keyBytes) {
 
 export function decodeFragmentKey(fragment) {
   const value = fragment.replace(/^#/, '');
-  const [, encoded] = value.split('.');
+  const encoded = value.startsWith('v1.') ? value.slice(3) : value;
   if (!encoded) throw new Error('Invalid share key');
-  const key = base64ToBytes(encoded);
+  let key;
+  try { key = base64ToBytes(encoded); } catch { throw new Error('Invalid share key'); }
   if (key.length !== 32) throw new Error('Invalid share key');
   return key;
 }

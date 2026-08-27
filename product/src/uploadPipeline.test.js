@@ -1,7 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApiUploadTransport, createUploadTransport, decryptEncryptedParts, encryptFile, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline.js';
+import { base64ToBytes, bytesToBase64, createApiUploadTransport, createUploadTransport, decodeFragmentKey, decryptEncryptedParts, encryptFile, uploadEncryptedFile, unwrapFileKeyWithPassword, wrapFileKeyWithPassword } from './uploadPipeline.js';
 
 describe('encrypted browser upload pipeline', () => {
+  it('decodes canonical and legacy raw 32-byte fragments', () => {
+    const key = Uint8Array.from({ length: 32 }, (_, index) => index);
+    const encoded = bytesToBase64(key);
+    expect(decodeFragmentKey(`v1.${encoded}`)).toEqual(key);
+    expect(decodeFragmentKey(encoded)).toEqual(key);
+    expect(() => decodeFragmentKey(`v1.${bytesToBase64(key.slice(0, 31))}`)).toThrow('Invalid share key');
+    expect(() => decodeFragmentKey(bytesToBase64(Uint8Array.from({ length: 33 }, (_, index) => index)))).toThrow('Invalid share key');
+    expect(base64ToBytes(encoded)).toEqual(key);
+  });
+
   it('round-trips plaintext and rejects tampering', async () => {
     const file = new File(['private content'], 'note.txt', { type: 'text/plain' });
     const encrypted = await encryptFile(file, { chunkSize: 4 });
