@@ -21,7 +21,7 @@ describe('upload UI vertical slice', () => {
     await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent.includes('Encrypt & create link')).click());
     await act(async () => new Promise(resolve => setTimeout(resolve, 40)));
     expect(host.textContent).toContain('Link ready');
-    expect(host.querySelector('#share-link').value).toContain('#');
+    expect(host.querySelector('#share-link').value).toMatch(/#v1\./);
     await act(async () => host.querySelector('#share-link + button').click());
     expect(host.textContent).toContain('Link copied');
     await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Upload another').click());
@@ -112,6 +112,7 @@ describe('upload UI vertical slice', () => {
     const shareTransport = { getShare: vi.fn(async () => ({ name: 'greeting.txt', contentType: 'text/plain', manifest: encrypted.manifest, parts: encrypted.parts })), downloadCiphertext: vi.fn() };
     await act(async () => root.render(<ShareViewer slug="share-1" shareTransport={shareTransport}/>));
     await act(async () => new Promise(resolve => setTimeout(resolve, 30)));
+    expect(window.location.hash).toMatch(/^#v1\./);
     expect(host.textContent).toContain('greeting.txt');
     expect(host.textContent).toContain('Authenticated locally');
     expect(host.querySelector('a[download]').getAttribute('download')).toBe('greeting.txt');

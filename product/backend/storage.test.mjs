@@ -27,6 +27,19 @@ test("local adapter creates ciphertext-only upload and finalizes metadata", asyn
   assert.equal(JSON.stringify(record).includes("raw-key"), false);
 });
 
+test("generates readable collision-safe slugs while keeping the slug separate from encryption data", async () => {
+  const metadata = new LocalMetadataStore();
+  const objects = new LocalObjectStore();
+  const candidates = ["fantasy-wizard-2254", "fantasy-wizard-2254", "sunny-comet-7311"];
+  const service = new UploadService({ metadata, objects, slugFactory: () => candidates.shift() });
+  const first = await service.createSession({ tier: "free", declaredBytes: 1 });
+  const second = await service.createSession({ tier: "free", declaredBytes: 1 });
+  assert.match(first.shareSlug, /^[a-z]+-[a-z]+-\d{4}$/);
+  assert.equal(second.shareSlug, "sunny-comet-7311");
+  assert.notEqual(first.shareSlug, second.shareSlug);
+  assert.equal(first.upload.url.includes(first.shareSlug), false);
+});
+
 test("expired uploads are deleted idempotently", async () => {
   let now = new Date("2026-01-01T00:00:00Z");
   const metadata = new LocalMetadataStore();
